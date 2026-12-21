@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=5" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=6" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
@@ -98,6 +98,7 @@
   <a href="https://github.com/miaojiuqing"><img src="https://img.shields.io/badge/GitHub-miaojiuqing-181717?style=for-the-badge&logo=github&logoColor=fff" alt="GitHub" /></a>
   <a href="https://space.bilibili.com/272724745"><img src="https://img.shields.io/badge/B%E7%AB%99-%E6%B7%BC%E4%B9%9D%E6%B8%85-FB7299?style=for-the-badge&logo=bilibili&logoColor=fff" alt="B站" /></a>
   <a href="https://www.aplaybox.com/u/842348644"><img src="https://img.shields.io/badge/%E6%A8%A1%E4%B9%8B%E5%B1%8B-%E6%B7%BC%E4%B9%9D%E6%B8%85-5b8ff9?style=for-the-badge" alt="模之屋" /></a>
+  <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2997550053&amp;site=qq&amp;menu=yes"><img src="https://img.shields.io/badge/QQ-2997550053-12B7F5?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=fff" alt="QQ" /></a>
   <a href="https://ac.nowcoder.com/acm/contest/profile/56484893"><img src="https://img.shields.io/badge/%E7%89%9B%E5%AE%A2-%E6%B7%BC%E4%B9%9D%E6%B8%85-00b3a1?style=for-the-badge" alt="牛客" /></a>
 </p>
 
