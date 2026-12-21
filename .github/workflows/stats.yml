@@ -48,10 +48,10 @@ jobs:
           git add profile/stats.svg profile/top-langs.svg
           git diff --staged --quiet && exit 0
           git commit -m 'Update README cards'
-          for i in 1 2 3; do
-            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            # 推不上去（被别人抢先改）就丢掉本地提交、等下一轮定时任务重刷，不把 workflow 报红
-            echo 'push retry failed, drop local commit and exit clean'
-            git rebase --abort 2>/dev/null || true
+          # 推送前先 rebase；被别人抢先就直接安静退出，等下一次定时任务重刷，不让 workflow 报红
+          if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then
             exit 0
-          done
+          fi
+          git rebase --abort 2>/dev/null || true
+          echo '推送被抢先，本次跳过提交'
+          exit 0
