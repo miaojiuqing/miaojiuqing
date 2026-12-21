@@ -2,6 +2,16 @@
   <img src="./assets/hero.webp?v=2" alt="聪音 · 放松时光" width="100%" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/miaojiuqing">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=30&pause=1000&color=E8B25A&center=true&vCenter=true&width=520&height=58&lines=Hello%2C%20I%27m%20miaojiuqing" alt="Hello, I'm miaojiuqing" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="./assets/tagline.svg" alt="一切苦难源自当事者能力不足" />
+</p>
+
 <h2 align="center">我的项目</h2>
 
 <details>
@@ -66,7 +76,7 @@
 <h2 align="center">技术栈</h2>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,go,git,githubactions,linux,blender,ae,ps&theme=dark" alt="技术栈" />
+  <img src="https://skillicons.dev/icons?i=python,git,githubactions,linux,blender,ae,ps&theme=dark" alt="技术栈" />
 </p>
 
 <h2 align="center">动态</h2>
