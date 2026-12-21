@@ -20,7 +20,7 @@
 <p>
   <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_bbb?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030" />
   <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_bbb?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_bbb?style=flat-square&label=最新版本&color=9b8cff&labelColor=1a2030" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_bbb?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=9b8cff&labelColor=1a2030" />
 </p>
 
 [→ 进入仓库](https://github.com/miaojiuqing/Maa_bbb)
@@ -39,7 +39,7 @@
 <p>
   <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_Kes?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030" />
   <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_Kes?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_Kes?style=flat-square&label=最新版本&color=9b8cff&labelColor=1a2030" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_Kes?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=9b8cff&labelColor=1a2030" />
 </p>
 
 [→ 进入仓库](https://github.com/miaojiuqing/Maa_Kes)
@@ -58,7 +58,7 @@
 <p>
   <img src="https://img.shields.io/github/stars/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030" />
   <img src="https://img.shields.io/github/forks/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=最新版本&color=9b8cff&labelColor=1a2030" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=9b8cff&labelColor=1a2030" />
 </p>
 
 [→ 进入仓库](https://github.com/miaojiuqing/SLIMEIM_Maa)
