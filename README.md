@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=6" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=7" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
@@ -13,14 +13,19 @@
 
 <br/>
 
-<img src="./assets/projects/maa-bbb.png" align="right" width="108" />
+<img src="https://raw.githubusercontent.com/miaojiuqing/miaojiuqing/main/assets/projects/maa-bbb.png" align="right" width="108" />
 
 基于 MAA 黑盒测试框架制作的《崩坏三》自动化小助手，覆盖日常任务、周常、往世乐土、超弦空间与自动战斗等场景。
 
 <p>
-  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_bbb?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_bbb?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_bbb?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030" />
+  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_bbb?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_bbb?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_bbb?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" />
+</p>
+
+<p>
+  <a href="https://mirrorchyan.com/zh/projects?rid=Maa_bbb"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
+  <a href="https://qm.qq.com/q/XrFQKgGvaI"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-%E7%82%B9%E5%87%BB%E5%8A%A0%E7%BE%A4-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
 </p>
 
 [→ 进入仓库](https://github.com/miaojiuqing/Maa_bbb)
@@ -32,14 +37,19 @@
 
 <br/>
 
-<img src="./assets/projects/maa-kes.png" align="right" width="108" />
+<img src="https://raw.githubusercontent.com/miaojiuqing/miaojiuqing/main/assets/projects/maa-kes.png" align="right" width="108" />
 
 基于 MaaFramework 开发的《卡厄思梦境》自动化小助手，持续跟进版本与新关卡，界面与流程持续重构中。
 
 <p>
-  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_Kes?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_Kes?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_Kes?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030" />
+  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_Kes?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_Kes?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_Kes?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" />
+</p>
+
+<p>
+  <a href="https://mirrorchyan.com/zh/projects?rid=MaaKes"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
+  <a href="https://qm.qq.com/q/QbBRzgyUU2"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-437587416-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
 </p>
 
 [→ 进入仓库](https://github.com/miaojiuqing/Maa_Kes)
@@ -51,14 +61,19 @@
 
 <br/>
 
-<img src="./assets/projects/slimeim.png" align="right" width="108" />
+<img src="https://raw.githubusercontent.com/miaojiuqing/miaojiuqing/main/assets/projects/slimeim.png" align="right" width="108" />
 
 《魔王与龙的建国谭》自动化小助手，同样基于 MAA 黑盒测试框架，负责日常循环与活动刷取。
 
 <p>
-  <img src="https://img.shields.io/github/stars/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/forks/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030" />
+  <img src="https://img.shields.io/github/stars/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/forks/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" />
+</p>
+
+<p>
+  <a href="https://mirrorchyan.com/zh/projects?rid=SLIMEIM_Maa"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
+  <a href="https://qm.qq.com/q/2I8BNwfZQA"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-855795905-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
 </p>
 
 [→ 进入仓库](https://github.com/miaojiuqing/SLIMEIM_Maa)
