@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # sharp 用于裁图 / 压成 webp；装不上就重试 3 次
       - name: install sharp
         run: |
           for i in 1 2 3; do
@@ -22,12 +23,14 @@ jobs:
             sleep 6
           done
 
+      # 横幅生成：只改下面三个 env 就能调，提交本文件后会自动重建 assets/hero.svg
       - name: build banner
         env:
-          HERO_SRC: https://aka.doubaocdn.com/s/nvxMt5f6dV
-          HERO_TOTAL: '28'
-          HERO_TYPING: '1.25'
+          HERO_SRC: https://aka.doubaocdn.com/s/nvxMt5f6dV # 立绘原图（2560x957），换图只改这一行
+          HERO_TOTAL: '28'                                  # 一轮标语跑完的总时长（秒）；7 句时每句 = 28/7 = 4s
+          HERO_TYPING: '1.25'                               # 单句逐字打字的耗时（秒），剩下时间整句停留
         run: |
+          # 提交阶段包成带重试的函数，避开与其他 workflow 抢同一个 main 导致的 non-fast-forward
           push_retry() {
             for i in 1 2 3; do
               if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then return 0; fi
@@ -38,12 +41,22 @@ jobs:
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
           cat > build.js <<'JS'
+          /* ── 可调参数一览 ──
+             T / TY               一轮总时长、单句打字时长（来自上面的 env）
+             L                    标语文本与颜色，想加句就在这里加，T 记得跟着调
+             CROP                 从原图裁哪块（左边 2300x784，右边多余部分直接丢掉）
+             ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 18KB，加大会更清也更肥）
+             FS / X0 / Y0         标语字号 / 左边距 / 基线
+             名字、金色短横、两团光晕的坐标在下方 <text> / <rect> / <ellipse> 里直接改 */
           const fs = require('fs');
           const sharp = require('sharp');
           const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';
           const SRC = process.env.HERO_SRC;
-          const FS = 21, X0 = 62, Y0 = 198;
-          const T = +(process.env.HERO_TOTAL || 28), TY = +(process.env.HERO_TYPING || 1.25);
+          const T = +(process.env.HERO_TOTAL || 28);       // 一轮总时长（秒）
+          const TY = +(process.env.HERO_TYPING || 1.25);   // 单句打字时长（秒）
+          const FS = 21, X0 = 62, Y0 = 198;                // 标语字号 / 左边距 / 基线
+          const CROP = { left: 0, top: 0, width: 2300, height: 784 }; // 裁切区：保留聪音与桌面，去掉右侧多余背景
+          const ART_W = 1100, ART_H = 375, ART_Q = 72;     // 内嵌图尺寸（画布 880x300 的 1.25 倍）与 webp 质量
           const L = [
             ["Hello, I'm miaojiuqing \u{1F44B}", '#e8b25a'],
             ['\u4f60\u597d \u6211\u662f\u6dfc\u6e05 \u2728', '#8fc0b5'],
@@ -53,6 +66,7 @@ jobs:
             ['\u7edd\u8d5e\u91cd\u6784\u4e2d\u2728', '#c9a6ff'],
             ['\u4e00\u5207\u82e6\u96be\u6e90\u81ea\u5f53\u4e8b\u8005\u80fd\u529b\u4e0d\u8db3', '#b7c7d6'],
           ];
+          // 字符宽度估算：中文 1 字宽、空格 0.4、彩色 emoji 1.28、其余拉丁 0.56；每字再加 1.2 字距（与 letter-spacing 一致）
           const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
           const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
           (async () => {
@@ -66,8 +80,9 @@ jobs:
               if (!buf) await new Promise(r => setTimeout(r, 4000));
             }
             if (!buf) throw new Error('source image fetch failed');
-            const art = await sharp(buf).extract({ left: 0, top: 0, width: 2300, height: 784 }).resize(1100, 375).webp({ quality: 72 }).toBuffer();
+            const art = await sharp(buf).extract(CROP).resize(ART_W, ART_H).webp({ quality: ART_Q }).toBuffer();
             const b64 = art.toString('base64');
+            // slot = 每句占多少秒；D 存 clipPath，B 存文字 + 光标
             const slot = T / L.length, D = [], B = [];
             L.forEach(([txt, col], i) => {
               const e = edges(txt), n = e.length - 1;
@@ -75,14 +90,16 @@ jobs:
               const kt = [0, k0], wv = [0, 0], xv = [X0, X0];
               for (let j = 1; j <= n; j++) {
                 kt.push(+(k0 + (TY / T) * (j / n)).toFixed(5));
-                wv.push(+(e[j] + 6).toFixed(2));
+                wv.push(+(e[j] + 6).toFixed(2));    // +6 是给 emoji 右侧的余量，防裁角
                 xv.push(+(X0 + e[j]).toFixed(2));
               }
               kt.push(kh, 1); wv.push(0, 0); xv.push(X0 + e[n], X0 + e[n]);
+              // 每句一套 clipPath：按 keyTimes 逐步放宽宽度 = 逐字出现
               D.push(`    <clipPath id="c${i}"><rect x="${X0 - 3}" y="${Y0 - 26}" width="0" height="36"><animate attributeName="width" calcMode="discrete" values="${wv.join(';')}" keyTimes="${kt.join(';')}" dur="${T}s" repeatCount="indefinite"/></rect></clipPath>`);
               B.push(`    <g clip-path="url(#c${i})"><text x="${X0}" y="${Y0}" font-size="${FS}" fill="${col}" font-family="${FONT}" letter-spacing="1.2">${txt.replace(/&/g, '&amp;')}</text></g>
                 <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${T}s" repeatCount="indefinite"/><rect x="${X0}" y="${Y0 - 19}" width="2" height="22" rx="1" fill="${col}"><animate attributeName="x" calcMode="discrete" values="${xv.join(';')}" keyTimes="${kt.join(';')}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;0.5" dur="0.68s" repeatCount="indefinite"/></rect></g>`);
             });
+            // 飘浮粒子 14 颗：位置 / 半径 / 颜色 / 周期按 i 取模生成，改 14 可增删数量
             let P = '';
             for (let i = 0; i < 14; i++) {
               const x = 40 + (i * 137) % 470, y = 60 + (i * 89) % 200;
