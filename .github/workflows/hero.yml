@@ -9,22 +9,45 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: repo-writer
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: install sharp
-        run: npm i --silent sharp@0.33.5
+        run: |
+          for i in 1 2 3; do
+            npm i --no-audit --no-fund --loglevel=error sharp@0.33.5 && break
+            sleep 6
+          done
 
       - name: build banner
+        env:
+          HERO_SRC: https://aka.doubaocdn.com/s/nvxMt5f6dV
+          HERO_TOTAL: '24'
+          HERO_TYPING: '1.25'
         run: |
+          push_retry() {
+            for i in 1 2 3; do
+              if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then return 0; fi
+              sleep 5
+            done
+            return 1
+          }
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
           cat > build.js <<'JS'
           const fs = require('fs');
           const sharp = require('sharp');
           const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';
-          const FS = 21, X0 = 62, Y0 = 198, T = 24, TY = 1.25;
+          const SRC = process.env.HERO_SRC;
+          const FS = 21, X0 = 62, Y0 = 198;
+          const T = +(process.env.HERO_TOTAL || 24), TY = +(process.env.HERO_TYPING || 1.25);
           const L = [
             ["Hello, I'm miaojiuqing 👋", '#e8b25a'],
             ['你好 我是淼清 ✨', '#8fc0b5'],
@@ -33,13 +56,20 @@ jobs:
             ['绝赞重构中✨', '#c9a6ff'],
             ['一切苦难源自当事者能力不足', '#b7c7d6'],
           ];
-          const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.25 : FS * 0.56;
+          const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
           const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
           (async () => {
-            const res = await fetch('https://aka.doubaocdn.com/s/nvxMt5f6dV');
-            if (!res.ok) throw new Error('source fetch failed: ' + res.status);
-            const src = Buffer.from(await res.arrayBuffer());
-            const art = await sharp(src).extract({ left: 0, top: 0, width: 2300, height: 784 }).resize(1100, 375).webp({ quality: 72 }).toBuffer();
+            let buf = null;
+            for (let i = 0; i < 3 && !buf; i++) {
+              try {
+                const res = await fetch(SRC, { redirect: 'follow' });
+                if (res.ok) buf = Buffer.from(await res.arrayBuffer());
+                else console.log('attempt', i + 1, 'status', res.status);
+              } catch (e) { console.log('attempt', i + 1, 'error', e.message); }
+              if (!buf) await new Promise(r => setTimeout(r, 4000));
+            }
+            if (!buf) throw new Error('source image fetch failed');
+            const art = await sharp(buf).extract({ left: 0, top: 0, width: 2300, height: 784 }).resize(1100, 375).webp({ quality: 72 }).toBuffer();
             const b64 = art.toString('base64');
             const slot = T / L.length, D = [], B = [];
             L.forEach(([txt, col], i) => {
@@ -48,7 +78,7 @@ jobs:
               const kt = [0, k0], wv = [0, 0], xv = [X0, X0];
               for (let j = 1; j <= n; j++) {
                 kt.push(+(k0 + (TY / T) * (j / n)).toFixed(5));
-                wv.push(+(e[j] + 4).toFixed(2));
+                wv.push(+(e[j] + 6).toFixed(2));
                 xv.push(+(X0 + e[j]).toFixed(2));
               }
               kt.push(kh, 1); wv.push(0, 0); xv.push(X0 + e[n], X0 + e[n]);
@@ -89,22 +119,22 @@ jobs:
               </g>
             </svg>
             `;
-            fs.writeFileSync(process.argv[2] || 'assets/hero.svg', svg);
+            fs.writeFileSync('assets/hero.svg', svg);
             console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length, 'bytes');
           })().catch(e => { console.error(e); process.exit(1); });
           JS
-          if node build.js assets/hero.svg > /tmp/log 2>&1; then
-            git config user.name "miaojiuqing"
-            git config user.email "miaojiuqing@users.noreply.github.com"
-            rm -f build.js
+          ok=0
+          node build.js > /tmp/build.log 2>&1 && ok=1
+          cat /tmp/build.log
+          rm -f build.js
+          if [ "$ok" = "1" ]; then
             git add assets/hero.svg
-            git diff --staged --quiet && echo "no change" || (git commit -m "chore: rebuild hero banner" && git push)
+            if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+            git commit -m 'chore: rebuild hero banner'
           else
-            cp /tmp/log build-log.txt
-            rm -f build.js
-            git config user.name "miaojiuqing"
-            git config user.email "miaojiuqing@users.noreply.github.com"
+            cp /tmp/build.log build-log.txt
             git add build-log.txt
-            git commit -m "chore: hero build failed" && git push
-            exit 1
+            git commit -m 'chore: hero build log' || true
           fi
+          push_retry
+          [ "$ok" = "1" ]

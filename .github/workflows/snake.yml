@@ -8,24 +8,27 @@ on:
     paths:
       - ".github/workflows/snake.yml"
 
+permissions:
+  contents: write
+
 concurrency:
-  group: ${{ github.workflow }}
+  group: repo-writer
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
       - name: Generate snake svg
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             profile/snake.svg?color_snake=%2341748A&color_dots=%231d3a46,%232c5b6c,%233d7c90,%2355a0b3,%2341748A
-      - name: Add teal glow to snake
+
+      - name: Add teal glow
         run: |
           python3 - <<'PY'
           p = 'profile/snake.svg'
@@ -40,11 +43,16 @@ jobs:
           open(p, 'w', encoding='utf8').write(s)
           print('glow ok')
           PY
+
       - name: Commit snake
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add profile/snake.svg
-          git commit -m "Update snake" || exit 0
-          git pull --rebase
-          git push
+          git diff --staged --quiet && exit 0
+          git commit -m 'Update snake'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
