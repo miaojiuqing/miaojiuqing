@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="./assets/wave.svg" alt="" width="100%" />
+  <img src="./assets/hero.svg?v=4" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/hero.svg?v=3" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/wave.svg" alt="" width="100%" />
 </p>
 
 <h2 align="center">我的项目</h2>
