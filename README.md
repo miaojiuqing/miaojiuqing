@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.webp" alt="淼九清 · miaojiuqing" width="100%" />
+  <img src="./assets/hero.webp" alt="聪音 · 放松时光" width="100%" />
 </p>
 
 <h2 align="center">我的项目</h2>
