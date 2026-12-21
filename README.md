@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=10" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=11" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
@@ -97,7 +97,7 @@
 <h2 align="center">技术栈</h2>
 
 <p align="center">
-  <img src="./assets/skills.svg" alt="技术栈" />
+  <img src="./assets/skills.svg?v=2" alt="技术栈" />
 </p>
 
 <h2 align="center">GitHub 数据</h2>
