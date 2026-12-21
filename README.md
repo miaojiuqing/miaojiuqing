@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=7" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=8" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/miaojiuqing/miaojiuqing/main/assets/projects/maa-bbb.png" align="right" width="108" />
+<img src="./assets/projects/maa-bbb.png" align="right" width="108" />
 
 基于 MAA 黑盒测试框架制作的《崩坏三》自动化小助手，覆盖日常任务、周常、往世乐土、超弦空间与自动战斗等场景。
 
@@ -37,7 +37,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/miaojiuqing/miaojiuqing/main/assets/projects/maa-kes.png" align="right" width="108" />
+<img src="./assets/projects/maa-kes.png" align="right" width="108" />
 
 基于 MaaFramework 开发的《卡厄思梦境》自动化小助手，持续跟进版本与新关卡，界面与流程持续重构中。
 
@@ -61,7 +61,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/miaojiuqing/miaojiuqing/main/assets/projects/slimeim.png" align="right" width="108" />
+<img src="./assets/projects/slimeim.png" align="right" width="108" />
 
 《魔王与龙的建国谭》自动化小助手，同样基于 MAA 黑盒测试框架，负责日常循环与活动刷取。
 
