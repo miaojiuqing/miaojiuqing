@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=4" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=5" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/miaojiuqing/Maa_bbb/main/logo.png" align="right" width="108" />
+<img src="./assets/projects/maa-bbb.png" align="right" width="108" />
 
 基于 MAA 黑盒测试框架制作的《崩坏三》自动化小助手，覆盖日常任务、周常、往世乐土、超弦空间与自动战斗等场景。
 
@@ -32,7 +32,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/miaojiuqing/Maa_Kes/main/assets/resource/image/logo.png" align="right" width="108" />
+<img src="./assets/projects/maa-kes.png" align="right" width="108" />
 
 基于 MaaFramework 开发的《卡厄思梦境》自动化小助手，持续跟进版本与新关卡，界面与流程持续重构中。
 
@@ -51,7 +51,7 @@
 
 <br/>
 
-<img src="https://raw.githubusercontent.com/miaojiuqing/SLIMEIM_Maa/main/assets/resource/image/logo.png" align="right" width="108" />
+<img src="./assets/projects/slimeim.png" align="right" width="108" />
 
 《魔王与龙的建国谭》自动化小助手，同样基于 MAA 黑盒测试框架，负责日常循环与活动刷取。
 
@@ -73,14 +73,6 @@
   <img src="./assets/skills.svg" alt="技术栈" />
 </p>
 
-<h2 align="center">动态</h2>
-
-- **2026-12-21** &nbsp;·&nbsp; `Maa_bbb` 发布 **v1.13.28**
-- **2026-12-21** &nbsp;·&nbsp; `Maa_Kes` 发布 **v1.5.5**
-- **2026-12-19** &nbsp;·&nbsp; `SLIMEIM_Maa` 发布 **v3.8.0**
-
-<br />
-
 <h2 align="center">GitHub 数据</h2>
 
 <p align="center">
@@ -99,5 +91,18 @@
 <p align="center">
   <img src="./profile/snake.svg" alt="提交图" width="100%" />
 </p>
+
+<h2 align="center">联系方式</h2>
+
+<p align="center">
+  <a href="https://github.com/miaojiuqing"><img src="https://img.shields.io/badge/GitHub-miaojiuqing-181717?style=for-the-badge&logo=github&logoColor=fff" alt="GitHub" /></a>
+  <a href="https://space.bilibili.com/272724745"><img src="https://img.shields.io/badge/B%E7%AB%99-%E6%B7%BC%E4%B9%9D%E6%B8%85-FB7299?style=for-the-badge&logo=bilibili&logoColor=fff" alt="B站" /></a>
+  <a href="https://www.aplaybox.com/u/842348644"><img src="https://img.shields.io/badge/%E6%A8%A1%E4%B9%8B%E5%B1%8B-%E6%B7%BC%E4%B9%9D%E6%B8%85-5b8ff9?style=for-the-badge" alt="模之屋" /></a>
+  <a href="https://ac.nowcoder.com/acm/contest/profile/56484893"><img src="https://img.shields.io/badge/%E7%89%9B%E5%AE%A2-%E6%B7%BC%E4%B9%9D%E6%B8%85-00b3a1?style=for-the-badge" alt="牛客" /></a>
+</p>
+
+<br />
+
+<p align="center">── ✦ ──</p>
 
 <p align="center"><sub>© miaojiuqing · 插画出处《放松时光：与你共享 Lo-Fi 故事》聪音</sub></p>
