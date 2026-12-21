@@ -9,10 +9,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: repo-writer
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,12 +45,12 @@ jobs:
           const FS = 21, X0 = 62, Y0 = 198;
           const T = +(process.env.HERO_TOTAL || 24), TY = +(process.env.HERO_TYPING || 1.25);
           const L = [
-            ["Hello, I'm miaojiuqing 👋", '#e8b25a'],
-            ['你好 我是淼清 ✨', '#8fc0b5'],
-            ['正在努力提升编码能力 📚', '#e8eef4'],
-            ['大饼制造中🍪', '#e0715c'],
-            ['绝赞重构中✨', '#c9a6ff'],
-            ['一切苦难源自当事者能力不足', '#b7c7d6'],
+            ["Hello, I'm miaojiuqing \u{1F44B}", '#e8b25a'],
+            ['\u4f60\u597d \u6211\u662f\u6dfc\u6e05 \u2728', '#8fc0b5'],
+            ['\u6b63\u5728\u52aa\u529b\u63d0\u5347\u7f16\u7801\u80fd\u529b \u{1F4DA}', '#e8eef4'],
+            ['\u5927\u997c\u5236\u9020\u4e2d\u{1F36A}', '#e0715c'],
+            ['\u7edd\u8d5e\u91cd\u6784\u4e2d\u2728', '#c9a6ff'],
+            ['\u4e00\u5207\u82e6\u96be\u6e90\u81ea\u5f53\u4e8b\u8005\u80fd\u529b\u4e0d\u8db3', '#b7c7d6'],
           ];
           const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
           const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
@@ -112,8 +108,8 @@ jobs:
                 <rect width="880" height="300" fill="url(#fadev)"/>
                 <ellipse cx="700" cy="86" rx="240" ry="140" fill="url(#glowTeal)"><animate attributeName="opacity" values="0.45;1;0.45" dur="7.5s" repeatCount="indefinite"/></ellipse>
                 <ellipse cx="150" cy="250" rx="240" ry="130" fill="url(#glowGold)"><animate attributeName="opacity" values="0.35;0.95;0.35" dur="9.5s" repeatCount="indefinite"/></ellipse>
-            ${P}        <text x="62" y="128" font-size="46" font-weight="700" fill="#eef4f8" letter-spacing="5" font-family="${FONT}">淼九清</text>
-                <text x="228" y="118" font-size="16" fill="#e8b25a" font-family="${FONT}">✦</text>
+            ${P}        <text x="62" y="128" font-size="46" font-weight="700" fill="#eef4f8" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
+                <text x="228" y="118" font-size="16" fill="#e8b25a" font-family="${FONT}">\u2726</text>
                 <rect x="63" y="146" width="54" height="2" rx="1" fill="url(#goldLine)"><animate attributeName="width" values="20;58;20" dur="6s" repeatCount="indefinite"/></rect>
             ${B.join('\n')}
               </g>
