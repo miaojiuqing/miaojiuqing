@@ -50,10 +50,8 @@ jobs:
           git commit -m 'Update README cards'
           for i in 1 2 3; do
             if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            # rebase 碰上别人改同一个 svg 时，丢掉本地版本重跑一次，避免直接报错
+            # 推不上去（被别人抢先改）就丢掉本地提交、等下一轮定时任务重刷，不把 workflow 报红
+            echo 'push retry failed, drop local commit and exit clean'
             git rebase --abort 2>/dev/null || true
-            git fetch -q origin main && git reset -q --hard origin/main
-            npm -v >/dev/null 2>&1 || true
-            sleep 5
+            exit 0
           done
-          exit 1
