@@ -1,0 +1,35 @@
+name: Skills strip motion
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/skills-motion.js'
+      - '.github/workflows/skills-motion.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    env:
+      SCROLL_DUR: '26'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Reset scroll to continuous
+        run: node scripts/skills-motion.js
+
+      - name: Commit
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add assets/skills.svg
+          git diff --staged --quiet && exit 0
+          git commit -m 'chore: 技术栈恢复连续滚动'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
