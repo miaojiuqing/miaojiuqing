@@ -5,11 +5,16 @@ on:
     - cron: "0 3 * * *" # 每天 UTC 03:00（北京时间 11:00）刷新两张数据卡
   workflow_dispatch:
   push:
-    branches:
-      - main
+    paths:
+      - '.github/workflows/stats.yml' # 只在本文件变更或手动/定时时跑，避免每次 push 都重刷造成抢推送
 
 permissions:
   contents: write
+
+# 只对自身生效的并发组：防止两次数据卡任务同时改 profile/*.svg 造成 rebase 冲突
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -45,6 +50,10 @@ jobs:
           git commit -m 'Update README cards'
           for i in 1 2 3; do
             if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            # rebase 碰上别人改同一个 svg 时，丢掉本地版本重跑一次，避免直接报错
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            npm -v >/dev/null 2>&1 || true
             sleep 5
           done
           exit 1
