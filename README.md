@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="./assets/wave.svg" alt="" width="100%" />
+</p>
+
+<p align="center">
   <img src="./assets/hero.svg?v=2" alt="淼九清 · 聪音" width="100%" />
 </p>
 
