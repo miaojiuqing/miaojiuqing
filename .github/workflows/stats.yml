@@ -2,7 +2,7 @@ name: Update README cards
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 3 * * *" # 每天 UTC 03:00（北京时间 11:00）刷新两张数据卡
   workflow_dispatch:
   push:
     branches:
@@ -11,16 +11,14 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: repo-writer
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
+      # options 就是 github-readme-stats 的参数串，可直接改：
+      # theme=tokyonight 配色 / locale=cn 中文 / hide_border 去边框 / include_all_commits 统计全部提交 / hide=stars 隐藏星星行
       - name: Generate stats card
         uses: stats-organization/github-readme-stats-action@v2
         with:
@@ -29,6 +27,7 @@ jobs:
           path: profile/stats.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # langs_count=8 控制显示几种语言，layout=compact 紧凑版
       - name: Generate top languages card
         uses: stats-organization/github-readme-stats-action@v2
         with:

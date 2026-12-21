@@ -2,7 +2,7 @@ name: Generate snake
 
 on:
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "30 3 * * *" # 每天 UTC 03:30（北京时间 11:30）重生成一次
   workflow_dispatch:
   push:
     paths:
@@ -11,16 +11,13 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: repo-writer
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
+      # 蛇的颜色就在这里：color_snake = 蛇身，color_dots = 贡献格由浅到深的 5 档（%23 是 # 的转义）
       - name: Generate snake svg
         uses: Platane/snk/svg-only@v3
         with:
@@ -28,11 +25,13 @@ jobs:
           outputs: |
             profile/snake.svg?color_snake=%2341748A&color_dots=%231d3a46,%232c5b6c,%233d7c90,%2355a0b3,%2341748A
 
+      # snk 本身不提供发光，生成后用 feGaussianBlur 给蛇身套一层同色外发光
       - name: Add teal glow
         run: |
           python3 - <<'PY'
           p = 'profile/snake.svg'
           s = open(p, encoding='utf8').read()
+          # stdDeviation = 模糊半径（2.2 已经很柔）；feMerge 叠两次模糊 + 一次原图 = 发光而不糊
           filt = '<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
           if 'id="glow"' not in s:
               s = s.replace('</style>', '</style>' + filt, 1)
