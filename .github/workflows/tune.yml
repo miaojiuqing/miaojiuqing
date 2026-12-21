@@ -1,0 +1,36 @@
+name: Tune skills strip
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tune.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Slow down strip and add dwell
+        run: |
+          set -e
+          python3 - <<'PY'
+          p = 'assets/skills.svg'
+          s = open(p, encoding='utf8').read()
+          old = '<animate attributeName="x" values="0; -518" dur="26s" repeatCount="indefinite"/>'
+          new = '<animate attributeName="x" values="0;0;-518;-518" keyTimes="0;0.06;0.86;1" dur="50s" repeatCount="indefinite"/>'
+          if old in s:
+              s = s.replace(old, new)
+          elif 'dur="50s"' not in s:
+              raise SystemExit('pattern not found')
+          open(p, 'w', encoding='utf8').write(s)
+          print('patched')
+          PY
+          git config user.name "miaojiuqing"
+          git config user.email "miaojiuqing@users.noreply.github.com"
+          git add assets/skills.svg
+          git diff --staged --quiet && echo "no change" || (git commit -m "chore: 技术栈滚动减速并加停顿" && git push)

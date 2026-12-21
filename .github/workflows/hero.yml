@@ -26,9 +26,9 @@ jobs:
           const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';
           const FS = 21, X0 = 62, Y0 = 198, T = 24, TY = 1.25;
           const L = [
-            ["Hello, I'm miaojiuqing", '#e8b25a'],
-            ['你好 我是淼清', '#8fc0b5'],
-            ['正在努力提升编码能力', '#e8eef4'],
+            ["Hello, I'm miaojiuqing 👋", '#e8b25a'],
+            ['你好 我是淼清 ✨', '#8fc0b5'],
+            ['正在努力提升编码能力 📚', '#e8eef4'],
             ['大饼制造中🍪', '#e0715c'],
             ['绝赞重构中✨', '#c9a6ff'],
             ['一切苦难源自当事者能力不足', '#b7c7d6'],

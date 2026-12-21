@@ -25,6 +25,21 @@ jobs:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             profile/snake.svg?color_snake=%2341748A&color_dots=%231d3a46,%232c5b6c,%233d7c90,%2355a0b3,%2341748A
+      - name: Add teal glow to snake
+        run: |
+          python3 - <<'PY'
+          p = 'profile/snake.svg'
+          s = open(p, encoding='utf8').read()
+          filt = '<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+          if 'id="glow"' not in s:
+              s = s.replace('</style>', '</style>' + filt, 1)
+              i = s.find('<rect class="s ')
+              if i > 0:
+                  j = s.rfind('</svg>')
+                  s = s[:i] + '<g filter="url(#glow)">' + s[i:j] + '</g>' + s[j:]
+          open(p, 'w', encoding='utf8').write(s)
+          print('glow ok')
+          PY
       - name: Commit snake
         run: |
           git config user.name "github-actions[bot]"

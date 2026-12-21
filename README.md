@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=8" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=9" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <p align="center">
@@ -17,6 +17,10 @@
 
 基于 MAA 黑盒测试框架制作的《崩坏三》自动化小助手，覆盖日常任务、周常、往世乐土、超弦空间与自动战斗等场景。
 
+- **覆盖**：日常任务 / 周常 / 往世乐土 / 超弦空间
+- **形态**：MAA 黑盒测试框架脚本，配置即用
+- **获取**：Mirror酱加速下载，或群内直接取
+
 <p>
   <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_bbb?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
   <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_bbb?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
@@ -24,11 +28,11 @@
 </p>
 
 <p>
-  <a href="https://mirrorchyan.com/zh/projects?rid=Maa_bbb"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
-  <a href="https://qm.qq.com/q/XrFQKgGvaI"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-%E7%82%B9%E5%87%BB%E5%8A%A0%E7%BE%A4-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
+  <a href="https://mirrorchyan.com/zh/projects?rid=Maa_bbb" target="_blank"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
+  <a href="https://qm.qq.com/q/XrFQKgGvaI" target="_blank"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-%E7%82%B9%E5%87%BB%E5%8A%A0%E7%BE%A4-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
 </p>
 
-[→ 进入仓库](https://github.com/miaojiuqing/Maa_bbb)
+<a href="https://github.com/miaojiuqing/Maa_bbb" target="_blank">→ 进入仓库</a>
 
 </details>
 
@@ -41,6 +45,10 @@
 
 基于 MaaFramework 开发的《卡厄思梦境》自动化小助手，持续跟进版本与新关卡，界面与流程持续重构中。
 
+- **覆盖**：卡厄思梦境主线、新关卡与日常
+- **形态**：MaaFramework 项目，带图形界面流程
+- **状态**：界面与流程持续重构
+
 <p>
   <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_Kes?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
   <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_Kes?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
@@ -48,11 +56,11 @@
 </p>
 
 <p>
-  <a href="https://mirrorchyan.com/zh/projects?rid=MaaKes"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
-  <a href="https://qm.qq.com/q/QbBRzgyUU2"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-437587416-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
+  <a href="https://mirrorchyan.com/zh/projects?rid=MaaKes" target="_blank"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
+  <a href="https://qm.qq.com/q/QbBRzgyUU2" target="_blank"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-437587416-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
 </p>
 
-[→ 进入仓库](https://github.com/miaojiuqing/Maa_Kes)
+<a href="https://github.com/miaojiuqing/Maa_Kes" target="_blank">→ 进入仓库</a>
 
 </details>
 
@@ -65,6 +73,10 @@
 
 《魔王与龙的建国谭》自动化小助手，同样基于 MAA 黑盒测试框架，负责日常循环与活动刷取。
 
+- **覆盖**：日常循环 / 活动刷取
+- **形态**：MAA 黑盒测试框架脚本
+- **获取**：Mirror酱加速下载，或群内直接取
+
 <p>
   <img src="https://img.shields.io/github/stars/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
   <img src="https://img.shields.io/github/forks/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
@@ -72,11 +84,11 @@
 </p>
 
 <p>
-  <a href="https://mirrorchyan.com/zh/projects?rid=SLIMEIM_Maa"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
-  <a href="https://qm.qq.com/q/2I8BNwfZQA"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-855795905-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
+  <a href="https://mirrorchyan.com/zh/projects?rid=SLIMEIM_Maa" target="_blank"><img src="https://img.shields.io/badge/Mirror%E9%85%B1-%E5%8A%A0%E9%80%9F%E4%B8%8B%E8%BD%BD-9af3f6?style=flat-square&labelColor=1a2030&logo=countingworkspro&logoColor=4f46e5" alt="Mirror酱" /></a>
+  <a href="https://qm.qq.com/q/2I8BNwfZQA" target="_blank"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-855795905-12B7F5?style=flat-square&labelColor=1a2030&logo=tencentqq&logoColor=fff" alt="QQ群" /></a>
 </p>
 
-[→ 进入仓库](https://github.com/miaojiuqing/SLIMEIM_Maa)
+<a href="https://github.com/miaojiuqing/SLIMEIM_Maa" target="_blank">→ 进入仓库</a>
 
 </details>
 
@@ -110,11 +122,11 @@
 <h2 align="center">联系方式</h2>
 
 <p align="center">
-  <a href="https://github.com/miaojiuqing"><img src="https://img.shields.io/badge/GitHub-miaojiuqing-181717?style=for-the-badge&logo=github&logoColor=fff" alt="GitHub" /></a>
-  <a href="https://space.bilibili.com/272724745"><img src="https://img.shields.io/badge/B%E7%AB%99-%E6%B7%BC%E4%B9%9D%E6%B8%85-FB7299?style=for-the-badge&logo=bilibili&logoColor=fff" alt="B站" /></a>
-  <a href="https://www.aplaybox.com/u/842348644"><img src="https://img.shields.io/badge/%E6%A8%A1%E4%B9%8B%E5%B1%8B-%E6%B7%BC%E4%B9%9D%E6%B8%85-5b8ff9?style=for-the-badge" alt="模之屋" /></a>
-  <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2997550053&amp;site=qq&amp;menu=yes"><img src="https://img.shields.io/badge/QQ-2997550053-12B7F5?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=fff" alt="QQ" /></a>
-  <a href="https://ac.nowcoder.com/acm/contest/profile/56484893"><img src="https://img.shields.io/badge/%E7%89%9B%E5%AE%A2-%E6%B7%BC%E4%B9%9D%E6%B8%85-00b3a1?style=for-the-badge" alt="牛客" /></a>
+  <a href="https://github.com/miaojiuqing" target="_blank"><img src="https://img.shields.io/badge/GitHub-miaojiuqing-181717?style=for-the-badge&logo=github&logoColor=fff" alt="GitHub" /></a>
+  <a href="https://space.bilibili.com/272724745" target="_blank"><img src="https://img.shields.io/badge/B%E7%AB%99-%E6%B7%BC%E4%B9%9D%E6%B8%85-FB7299?style=for-the-badge&logo=bilibili&logoColor=fff" alt="B站" /></a>
+  <a href="https://www.aplaybox.com/u/842348644" target="_blank"><img src="https://img.shields.io/badge/%E6%A8%A1%E4%B9%8B%E5%B1%8B-%E6%B7%BC%E4%B9%9D%E6%B8%85-5b8ff9?style=for-the-badge" alt="模之屋" /></a>
+  <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2997550053&amp;site=qq&amp;menu=yes" target="_blank"><img src="https://img.shields.io/badge/QQ-2997550053-12B7F5?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=fff" alt="QQ" /></a>
+  <a href="https://ac.nowcoder.com/acm/contest/profile/56484893" target="_blank"><img src="https://img.shields.io/badge/%E7%89%9B%E5%AE%A2-%E6%B7%BC%E4%B9%9D%E6%B8%85-00b3a1?style=for-the-badge" alt="牛客" /></a>
 </p>
 
 <br />
