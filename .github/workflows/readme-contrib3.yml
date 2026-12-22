@@ -1,0 +1,42 @@
+name: Readme contrib v3
+
+on:
+  push:
+    paths: ['.github/workflows/readme-contrib3.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: edit
+        run: |
+          cat > e.js <<'JS'
+          const fs = require('fs');
+          const p = 'README.md';
+          let s = fs.readFileSync(p, 'utf8');
+          const from = '<sub>阴阳师 · 模拟器版 · 16 PR</sub>';
+          const to = '<sub>阴阳师 · 模拟器 · 16 PR</sub>';
+          if (!s.includes(from)) { console.error('target missing'); process.exit(1); }
+          s = s.replace(from, to);
+          fs.writeFileSync(p, s);
+          console.log('ok');
+          JS
+          node e.js
+          rm -f e.js
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add README.md
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'docs(readme): 缩短 MaaYYs 副标题避免折行'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
