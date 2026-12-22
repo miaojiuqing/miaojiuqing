@@ -7,6 +7,8 @@
    L                    7 句文本 + 颜色；加句就加在这里，T 记得跟着调（每句 = T / L.length）
    LEAD                 每句开头“整行碎字”占 TY 的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
    CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
+   DEL_STEP / DEL_MAX   整句停留后逐字回删：每字间隔 0.055s，一句最多删 0.95s（字多按比例压）
+   TAIL                 删空后停多久再切下一句，0.15s；光标会跟着删除一起往回退
    FS / X0 / Y0         标语字号 / 左边距 / 基线，现在 21 / 62 / 198
    POOL                 碎字取字池，想换乱码风格就改这一串
    真字是逐字 <tspan> 各自 opacity，走原生排版：不会串位，也不会露出下一个字的半个笔画
@@ -36,6 +38,9 @@ const SRC = process.env.HERO_SRC;
 const T = +(process.env.HERO_TOTAL || 28);
 const TY = +(process.env.HERO_TYPING || 1.25);
 const LEAD = 0.25, CHURN = 0.15;
+const DEL_STEP = 0.055;  // 逐字删除间隔（秒）：每删掉一个字隔这么久，越小删得越快
+const DEL_MAX = 0.95;    // 一句整体删完的时间上限，字多的句子按比例压缩
+const TAIL = 0.15;       // 全删完到下一句之间的空档
 const FS = 21, X0 = 62, Y0 = 198;
 const CROP = { left: 0, top: 0, width: 2300, height: 957 };
 const ART_W = 1100, ART_H = 458, ART_Q = 72;
@@ -63,12 +68,20 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
     const t0 = i * slot;                                  // 本句开始（秒）
     const k0 = +(t0 / T).toFixed(5), kh = +Math.min(0.999, (t0 + slot - 0.12) / T).toFixed(5);
     const gate = `<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${T}s" repeatCount="indefinite"/>`;
+    // 逐字回删：从最后一个字开始往回删，删空后停 TAIL 秒再进下一句
+    let step = Math.min(DEL_STEP, DEL_MAX / Math.max(1, n - 1));
+    let tDel = t0 + slot - TAIL - step * (n - 1);          // 第一个（最后那个字）消失的时刻
+    if (tDel < t0 + TY * 1.06) {                            // 句子太长 / 打字太慢时兜底压缩
+      tDel = t0 + TY * 1.06;
+      step = Math.max(0.01, (t0 + slot - TAIL - tDel) / Math.max(1, n - 1));
+    }
     let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];
     for (let j = 1; j <= n; j++) {
       // 前 25% 时间整行都是碎字，之后从左到右逐个锁真字
       const sec = t0 + TY * (LEAD + (1 - LEAD) * j / n);
       // 真字：tspan 走原生排版，不会串位、也不会露半个字
-      tsp += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1" keyTimes="0;${+(sec / T).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></tspan>`;
+      const hsec = tDel + step * (n - j);                 // 这个字被删掉的时刻（最后一个字最先走）
+      tsp += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;${+(sec / T).toFixed(5)};${+(hsec / T).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></tspan>`;
       // 碎字覆盖层：每格按 ~0.15s 一个随机字形轮转，到点熄灭
       const winSec = sec - t0;
       const J = Math.max(2, Math.min(5, Math.round(winSec / CHURN)));
@@ -80,7 +93,9 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
       }
       kt.push(+(sec / T).toFixed(5)); xv.push(+(X0 + e[j]).toFixed(2));
     }
-    kt.push(kh, 1); xv.push(X0 + e[n], X0 + e[n]);
+    // 光标跟着删除往回退：每删掉一个字，就退回那个字的左边
+    for (let j = n; j >= 1; j--) { kt.push(+((tDel + step * (n - j)) / T).toFixed(5)); xv.push(+(X0 + e[j - 1]).toFixed(2)); }
+    kt.push(kh, 1); xv.push(X0, X0);
     const g = rnd(i * 31 + 7); let ghost = '';
     for (let v = 0; v < 10; v++) ghost += POOL[Math.floor(g() * POOL.length)];
     const ghostEl = `<text x="${X0 + 4}" y="${Y0 + 2}" font-size="${(FS * 0.85).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" letter-spacing="4" opacity="0">${esc(ghost)}<animate attributeName="opacity" values="0;0.22;0" keyTimes="0;${+(k0 + 0.02).toFixed(5)};${+(k0 + 0.3).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></text>`;
