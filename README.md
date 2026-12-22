@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/wave.svg?v=2" alt="" width="100%" />
+  <img src="./assets/wave.svg?v=3" alt="" width="100%" />
 </p>
 
 <h2 align="center">我的项目</h2>
@@ -127,6 +127,7 @@
   <a href="https://www.aplaybox.com/u/842348644" target="_blank"><img src="https://img.shields.io/badge/%E6%A8%A1%E4%B9%8B%E5%B1%8B-%E6%B7%BC%E4%B9%9D%E6%B8%85-5b8ff9?style=for-the-badge" alt="模之屋" /></a>
   <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2997550053&amp;site=qq&amp;menu=yes" target="_blank"><img src="https://img.shields.io/badge/QQ-2997550053-12B7F5?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=fff" alt="QQ" /></a>
   <a href="https://ac.nowcoder.com/acm/contest/profile/56484893" target="_blank"><img src="https://img.shields.io/badge/%E7%89%9B%E5%AE%A2-%E6%B7%BC%E4%B9%9D%E6%B8%85-00b3a1?style=for-the-badge" alt="牛客" /></a>
+  <a href="https://afdian.com/feed" target="_blank"><img src="https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E6%B7%BC%E4%B9%9D%E6%B8%85-946CE6?style=for-the-badge" alt="爱发电" /></a>
 </p>
 
 <br />
