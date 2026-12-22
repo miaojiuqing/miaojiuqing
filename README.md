@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero.svg?v=43" />
-    <img src="./assets/hero-light.svg?v=3" alt="淼九清 · 聪音" width="100%" />
-  </picture>
+  <img src="./assets/hero.svg?v=43" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <h2 align="center">项目</h2>
