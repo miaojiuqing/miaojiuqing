@@ -1,4 +1,7 @@
-name: Skills strip motion
+name: Skills motion
+
+# 技术栈图标带的滚动参数：改 SCROLL_DUR 即可调速，脚本会按 OFFSET 自动生成无缝循环
+# 注：workflow 文件被默认 GITHUB_TOKEN 修改不会触发自身，这里只改脚本或本文件才会跑
 
 on:
   workflow_dispatch:
@@ -14,7 +17,7 @@ jobs:
   tune:
     runs-on: ubuntu-latest
     env:
-      SCROLL_DUR: '26' # 技术栈图标带滚一圈的秒数：26 是当前值，调小更快 / 调大更慢
+      SCROLL_DUR: '39' # 技术栈图标带滚一圈的秒数：39 是当前值（12 枚 / 888px），调小更快 / 调大更慢
     steps:
       - uses: actions/checkout@v5
 
@@ -23,13 +26,9 @@ jobs:
 
       - name: Commit
         run: |
-          git config user.name miaojiuqing
-          git config user.email miaojiuqing@users.noreply.github.com
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/skills.svg
-          git diff --staged --quiet && exit 0
-          git commit -m 'chore: 调整技术栈滚动速度'
-          for i in 1 2 3; do
-            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            sleep 5
-          done
-          exit 1
+          if git diff --staged --quiet; then exit 0; fi
+          git commit -m "chore: 校准技术栈条滚动参数"
+          git push
