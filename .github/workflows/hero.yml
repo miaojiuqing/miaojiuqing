@@ -1,6 +1,6 @@
 name: Build hero banner
 
-# 触发：改本文件 / 改 scripts/hero-build.js（构建逻辑）/ 改 scripts/lines.js（标语文案）/
+# 触发：改本文件 / 改 scripts/hero-build.js（构建逻辑）/ 改 scripts/lines.js（标语文案）/ 改 scripts/lib/svg.js（共用小工具）/
 # 换 assets/hero-src.png（横幅原图）都会重建 hero.svg。构建完 merge-wave.yml 会自动跟进合并波浪。
 on:
   workflow_dispatch:
@@ -9,6 +9,7 @@ on:
       - '.github/workflows/hero.yml'
       - 'scripts/hero-build.js'
       - 'scripts/lines.js'
+      - 'scripts/lib/svg.js'
       - 'assets/hero-src.png'
 
 permissions:
@@ -33,7 +34,7 @@ jobs:
         env:
           HERO_TYPING: '1.25'      # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
           HERO_HOLD: '2.5'         # “平均宽”句子的停留（秒），长句按宽度等比变长
-          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于它
+          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于这个数
         run: |
           ls -l assets/hero-src.png
           if node scripts/hero-build.js > /tmp/build.log 2>&1; then
