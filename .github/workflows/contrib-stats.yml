@@ -1,0 +1,42 @@
+name: Update contrib stats
+
+# 每天刷一次「项目 → 参与开发」里的 PR 数与累计提交数（数字只在 GitHub 上来看得见，别手改）
+# 手动跑：Actions → Update contrib stats → Run workflow
+on:
+  schedule:
+    - cron: "40 3 * * *" # UTC 03:40（北京时间 11:40），错开 stats.yml 的 03:00
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/contrib-stats.yml'
+      - 'scripts/contrib-stats.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Update README numbers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/contrib-stats.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'chore: 刷新参与开发统计'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo '推送被抢先，下次再刷'
+          exit 0
