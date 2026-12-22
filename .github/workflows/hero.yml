@@ -1,7 +1,7 @@
 name: Build hero banner
 
 # 触发：改本文件、或改 scripts/hero-build.js 都会重建
-# v3：小字 miaojiuqing 改渐变（青 -> 泰蓝）
+# v4：标语删字——整句停留后从尾字往回逐个消失，光标跟着退回
 on:
   workflow_dispatch:
   push:
