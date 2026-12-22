@@ -2,7 +2,9 @@ name: Merge wave into hero
 
 # 波浪源文件是 assets/wave.svg，这里在横幅重建后把它内联进 hero.svg，
 # 页面上就只剩一个图，彻底没有接缝。hero.yml 重建后自动跟进一次。
-# 合并完再跑 scripts/hero-blend.js 把画面底部化进水里（水色压在画上），并把 README 的 ?v 自动 +1。
+# 合并完再跑 scripts/hero-blend.js 把画面底部化进水里（水色压在画上），
+# 然后 scripts/hero-light.js 由深色版换色出浅色版 hero-light.svg，
+# 最后把 README 里 hero.svg / hero-light.svg 的 ?v 各 +1。
 on:
   workflow_run:
     workflows: ['Build hero banner']
@@ -33,10 +35,11 @@ jobs:
         run: |
           node scripts/wave-merge.js
           node scripts/hero-blend.js
-          node -e "const fs=require('fs');const p='README.md';let s=fs.readFileSync(p,'utf8');s=s.replace(/hero\.svg\?v=(\d+)/,(m,n)=>'hero.svg?v='+(+n+1));fs.writeFileSync(p,s);"
+          node scripts/hero-light.js
+          node -e "const fs=require('fs');const p='README.md';let s=fs.readFileSync(p,'utf8');s=s.replace(/hero\.svg\?v=(\d+)/,(m,n)=>'hero.svg?v='+(+n+1));s=s.replace(/hero-light\.svg\?v=(\d+)/,(m,n)=>'hero-light.svg?v='+(+n+1));fs.writeFileSync(p,s);"
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
-          git add assets/hero.svg README.md
+          git add assets/hero.svg assets/hero-light.svg README.md
           if git diff --staged --quiet; then echo 'no change'; exit 0; fi
           git commit -m 'chore: 波浪合并进 hero.svg（自动递增 ?v）'
           for i in 1 2 3; do
