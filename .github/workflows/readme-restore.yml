@@ -1,0 +1,42 @@
+name: Restore readme
+
+on:
+  push:
+    paths: ['.github/workflows/readme-restore.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: restore head block
+        run: |
+          git show 59f7d9d154f07c9423d2a1aebceaa7c06fd2d13d:README.md > README.md
+          python3 - <<'PY'
+          import re
+          head = '<p align="center">\n  <img src="./assets/hero.svg?v=16" alt="淼九清 · 聪音" width="100%" />\n</p>\n\n'
+          p = 'README.md'
+          s = open(p, encoding='utf-8').read()
+          s2 = re.sub(r'^.*?(?=<h2 align="center">我的项目</h2>)', head, s, count=1, flags=re.S)
+          assert s2 != s, 'head block not matched'
+          open(p, 'w', encoding='utf-8').write(s2)
+          print('bytes', len(s2))
+          PY
+          head -4 README.md
+      - name: commit
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add README.md
+          git commit -m 'docs(readme): 恢复正文，顶部只留合并后的 hero.svg'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
