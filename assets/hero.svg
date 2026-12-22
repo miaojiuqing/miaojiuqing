@@ -14,7 +14,7 @@
     <clipPath id="c4"><rect x="59" y="172" width="0" height="36"><animate attributeName="width" calcMode="discrete" values="0;0;28.2;50.4;72.6;94.8;117;145.08;0;0" keyTimes="0;0.57143;0.57887;0.58631;0.59375;0.60119;0.60863;0.61607;0.71;1" dur="28s" repeatCount="indefinite"/></rect></clipPath>
     <clipPath id="c5"><rect x="59" y="172" width="0" height="36"><animate attributeName="width" calcMode="discrete" values="0;0;28.2;50.4;72.6;94.8;117;145.08;0;0" keyTimes="0;0.71429;0.72173;0.72917;0.73661;0.74405;0.75149;0.75893;0.85286;1" dur="28s" repeatCount="indefinite"/></rect></clipPath>
     <clipPath id="c6"><rect x="59" y="172" width="0" height="36"><animate attributeName="width" calcMode="discrete" values="0;0;28.2;50.4;72.6;94.8;117;139.2;161.4;183.6;205.8;228;250.2;272.4;294.6;0;0" keyTimes="0;0.85714;0.86057;0.86401;0.86744;0.87088;0.87431;0.87774;0.88118;0.88461;0.88805;0.89148;0.89491;0.89835;0.90178;0.99571;1" dur="28s" repeatCount="indefinite"/></rect></clipPath>
-    <linearGradient id="wvbase" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="354"><stop offset="0" stop-color="#05080b"/><stop offset="1" stop-color="#0d1117"/></linearGradient><linearGradient id="wvcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05080b" stop-opacity="0"/><stop offset="0.45" stop-color="#05080b" stop-opacity="0.72"/><stop offset="1" stop-color="#05080b" stop-opacity="1"/></linearGradient></defs>
+    <linearGradient id="wvbase" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="354"><stop offset="0" stop-color="#0a1622"/><stop offset="1" stop-color="#0d1117"/></linearGradient><linearGradient id="wvcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1622" stop-opacity="0"/><stop offset="0.45" stop-color="#0a1622" stop-opacity="0.72"/><stop offset="1" stop-color="#0a1622" stop-opacity="1"/></linearGradient></defs>
     <rect width="880" height="354" fill="url(#wvbase)"/>
   <g clip-path="url(#frame)">
       <rect width="880" height="300" fill="url(#bg)"/>
@@ -58,7 +58,7 @@
     <rect x="0" y="240" width="880" height="60" fill="url(#wvcap)"/></g>
   <g transform="translate(0,300)">
   <defs>
-    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a26" stop-opacity="0"/><stop offset="0.55" stop-color="#0e1a26" stop-opacity="0.10"/><stop offset="1" stop-color="#0e1a26" stop-opacity="0.14"/></linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a26" stop-opacity="0"/><stop offset="0.55" stop-color="#0e1a26" stop-opacity="0.14"/><stop offset="1" stop-color="#0e1a26" stop-opacity="0.18"/></linearGradient>
     <linearGradient id="crest" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#e8b25a" stop-opacity="0"/>
       <stop offset="0.2" stop-color="#e8b25a" stop-opacity="0.35"/>
