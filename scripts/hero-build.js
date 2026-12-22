@@ -1,0 +1,105 @@
+/* ── 可调参数一览 ──
+   T / TY               一轮总时长、单句解码时长（来自上面的 env）
+   L                    标语文本与颜色，想加句就在这里加，T 记得跟着调
+   LEAD                 每句开头“整行碎字”占 TY 的比例，0.25 = 前 25% 纯乱码再开始锁字
+   CHURN                碎字轮转间隔（秒），越小闪得越快；J 上限 5 个变体
+   CROP                 从原图裁哪块（左边 2300x957 = 原图完整高度，桌面不被切断）
+   ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 26KB，加大会更清也更肥）
+   FS / X0 / Y0         标语字号 / 左边距 / 基线
+   真字用 tspan 逐字 opacity，走原生排版：不会串位，也不会露出下一个字的半个笔画
+   碎字是每格独立的随机字形覆盖层，到点熄灭，形成解码效果
+   名字、金色短横、两团光晕的坐标在下方 <text> / <rect> / <ellipse> 里直接改 */
+const fs = require('fs');
+const sharp = require('sharp');
+const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const SRC = process.env.HERO_SRC;
+const T = +(process.env.HERO_TOTAL || 28);
+const TY = +(process.env.HERO_TYPING || 1.25);
+const LEAD = 0.25, CHURN = 0.15;
+const FS = 21, X0 = 62, Y0 = 198;
+const CROP = { left: 0, top: 0, width: 2300, height: 957 };
+const ART_W = 1100, ART_H = 458, ART_Q = 72;
+const L = [
+  ["Hello, I'm miaojiuqing \u{1F44B}", '#e8b25a'],
+  ['\u4f60\u597d \u6211\u662f\u6dfc\u6e05 \u2728', '#8fc0b5'],
+  ['\u6b63\u5728\u52aa\u529b\u63d0\u5347\u7f16\u7801\u80fd\u529b \u{1F4DA}', '#e8eef4'],
+  ['\u597d\u60f3\u6210\u4e3a\u7b97\u6cd5\u7cd5\u624b \u{1F370}', '#7fe4ff'],
+  ['\u5927\u997c\u5236\u9020\u4e2d\u{1F36A}', '#e0715c'],
+  ['\u7edd\u8d5e\u91cd\u6784\u4e2d\u2728', '#c9a6ff'],
+  ['\u4e00\u5207\u82e6\u96be\u6e90\u81ea\u5f53\u4e8b\u8005\u80fd\u529b\u4e0d\u8db3', '#b7c7d6'],
+];
+const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
+const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const POOL = '=L#8;r@_70nN?%$*+~^|/[]{}!xXzZqQ';
+function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+(async () => {
+  const buf = fs.readFileSync('src.png');
+  const art = await sharp(buf).extract(CROP).resize(ART_W, ART_H).webp({ quality: ART_Q }).toBuffer();
+  const b64 = art.toString('base64');
+  const slot = T / L.length, B = [];
+  L.forEach(([txt, col], i) => {
+    const chars = [...txt], e = edges(txt), n = chars.length;
+    const t0 = i * slot;                                  // 本句开始（秒）
+    const k0 = +(t0 / T).toFixed(5), kh = +Math.min(0.999, (t0 + slot - 0.12) / T).toFixed(5);
+    const gate = `<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${T}s" repeatCount="indefinite"/>`;
+    let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];
+    for (let j = 1; j <= n; j++) {
+      // 前 25% 时间整行都是碎字，之后从左到右逐个锁真字
+      const sec = t0 + TY * (LEAD + (1 - LEAD) * j / n);
+      // 真字：tspan 走原生排版，不会串位、也不会露半个字
+      tsp += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1" keyTimes="0;${+(sec / T).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></tspan>`;
+      // 碎字覆盖层：每格按 ~0.15s 一个随机字形轮转，到点熄灭
+      const winSec = sec - t0;
+      const J = Math.max(2, Math.min(5, Math.round(winSec / CHURN)));
+      const x = +(X0 + e[j - 1]).toFixed(2), r = rnd(i * 977 + j * 37 + 13);
+      for (let v = 0; v < J; v++) {
+        const st = +((t0 + winSec * v / J) / T).toFixed(5), en = +((t0 + winSec * (v + 1) / J) / T).toFixed(5);
+        const ch = POOL[Math.floor(r() * POOL.length)];
+        junkL += `<text x="${x}" y="${Y0}" font-size="${(FS * 0.9).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" opacity="0">${esc(ch)}<animate attributeName="opacity" calcMode="discrete" values="0;0.55;0" keyTimes="0;${st};${en}" dur="${T}s" repeatCount="indefinite"/></text>`;
+      }
+      kt.push(+(sec / T).toFixed(5)); xv.push(+(X0 + e[j]).toFixed(2));
+    }
+    kt.push(kh, 1); xv.push(X0 + e[n], X0 + e[n]);
+    const g = rnd(i * 31 + 7); let ghost = '';
+    for (let v = 0; v < 10; v++) ghost += POOL[Math.floor(g() * POOL.length)];
+    const ghostEl = `<text x="${X0 + 4}" y="${Y0 + 2}" font-size="${(FS * 0.85).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" letter-spacing="4" opacity="0">${esc(ghost)}<animate attributeName="opacity" values="0;0.22;0" keyTimes="0;${+(k0 + 0.02).toFixed(5)};${+(k0 + 0.3).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></text>`;
+    B.push(`    <g opacity="0">${gate}${ghostEl}${junkL}<text x="${X0}" y="${Y0}" font-size="${FS}" fill="${col}" font-family="${FONT}" letter-spacing="1.2">${tsp}</text></g>
+      <g opacity="0">${gate}<rect x="${X0}" y="${Y0 - 19}" width="2" height="22" rx="1" fill="${col}"><animate attributeName="x" calcMode="discrete" values="${xv.join(';')}" keyTimes="${kt.join(';')}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;0.5" dur="0.68s" repeatCount="indefinite"/></rect></g>`);
+  });
+  let P = '';
+  for (let i = 0; i < 14; i++) {
+    const x = 40 + (i * 137) % 470, y = 60 + (i * 89) % 200;
+    const r = (0.8 + (i % 4) * 0.45).toFixed(2), c = ['#e8b25a', '#7fe4ff', '#8fc0b5'][i % 3];
+    const du = 9 + (i % 5) * 2, b = (i * 0.7).toFixed(1);
+    P += `    <circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0"><animate attributeName="cy" values="${y};${y - 34};${y}" dur="${du}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="${du}s" begin="${b}s" repeatCount="indefinite"/></circle>\n`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="366" viewBox="0 0 880 366" role="img" aria-label="miaojiuqing">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#0c131d"/><stop offset="1" stop-color="#070b12"/></linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1622" stop-opacity="0.97"/><stop offset="0.40" stop-color="#0b1622" stop-opacity="0.93"/><stop offset="0.60" stop-color="#0b1622" stop-opacity="0.62"/><stop offset="0.76" stop-color="#0b1622" stop-opacity="0.22"/><stop offset="1" stop-color="#0b1622" stop-opacity="0"/></linearGradient>
+      <linearGradient id="fadev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080d15" stop-opacity="0.42"/><stop offset="0.24" stop-color="#080d15" stop-opacity="0"/><stop offset="0.60" stop-color="#0d1117" stop-opacity="0"/><stop offset="0.82" stop-color="#0d1117" stop-opacity="0.55"/><stop offset="1" stop-color="#0d1117" stop-opacity="0.9"/></linearGradient>
+      <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2ee6d6" stop-opacity="0.24"/><stop offset="1" stop-color="#2ee6d6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.95"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></linearGradient>
+      <clipPath id="frame"><rect x="0" y="0" width="880" height="366"/></clipPath>
+    </defs>
+    <g clip-path="url(#frame)">
+      <rect width="880" height="366" fill="url(#bg)"/>
+      <image x="0" y="0" width="880" height="366" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/webp;base64,${b64}"/>
+      <rect width="880" height="366" fill="#080d15" opacity="0.16"/>
+      <rect width="880" height="366" fill="url(#fade)"/>
+      <rect width="880" height="366" fill="url(#fadev)"/>
+      <ellipse cx="700" cy="86" rx="240" ry="140" fill="url(#glowTeal)"><animate attributeName="opacity" values="0.45;1;0.45" dur="7.5s" repeatCount="indefinite"/></ellipse>
+      <ellipse cx="150" cy="250" rx="240" ry="130" fill="url(#glowGold)"><animate attributeName="opacity" values="0.35;0.95;0.35" dur="9.5s" repeatCount="indefinite"/></ellipse>
+${P}      <text x="62" y="128" font-size="46" font-weight="700" fill="#eef4f8" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
+      <text x="228" y="118" font-size="16" fill="#e8b25a" font-family="${FONT}">\u2726</text>
+      <rect x="63" y="146" width="54" height="2" rx="1" fill="url(#goldLine)"><animate attributeName="width" values="20;58;20" dur="6s" repeatCount="indefinite"/></rect>
+${B.join('\n')}
+    </g>
+  </svg>
+  `;
+  fs.writeFileSync('hero.svg', svg);
+  console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length);
+})().catch(e => { console.error(e); process.exit(1); });
