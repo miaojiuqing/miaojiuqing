@@ -97,7 +97,7 @@
 - [**MaaYYs**](https://github.com/TanyaShue/MaaYYs) <sub>阴阳师 · 仓库协作者 · 13 PR · 个人 fork 维护 Android 发布</sub><br/>自动斗技全流程与晋升 / 结算界面处理、下载弹窗拒绝
 - [**MAA_Punish**](https://github.com/overflow65537/MAA_Punish) <sub>战双帕弥什 · 9 PR</sub><br/>通行证领取流程、涂装未下载弹窗识别、CI 自动补全
 
-<p><sub>另有 MXU、MFW-PyQt6、auto-mas-plugin-game-mumu 等仓库的零散修复 · 他人仓库累计约 200 次提交</sub></p>
+<p><sub>另有 MXU、MFW-PyQt6、auto-mas-plugin-game-mumu 等仓库的零散修复 · 他人仓库累计约 196 次提交</sub></p>
 
 </details>
 
