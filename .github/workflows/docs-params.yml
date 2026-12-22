@@ -1,0 +1,99 @@
+name: Doc hero params (one-shot)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/docs-params.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  doc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: write block
+        run: |
+          cat > /tmp/block.txt <<'TXT'
+          /* ── 可调参数一览 ──
+             ─ 时间 ─
+             T / TY               一轮总时长 / 单句解码时长，来自 hero.yml 的 env：HERO_TOTAL=28、HERO_TYPING=1.25
+                                  这里只是兜底默认值，平时改 workflow 里的 env 就行
+
+             ─ 标语 ─
+             L                    7 句文本 + 颜色；加句就加在这里，T 记得跟着调（每句 = T / L.length）
+             LEAD                 每句开头“整行碎字”占 TY 的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
+             CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
+             FS / X0 / Y0         标语字号 / 左边距 / 基线，现在 21 / 62 / 198
+             POOL                 碎字取字池，想换乱码风格就改这一串
+             真字是逐字 <tspan> 各自 opacity，走原生排版：不会串位，也不会露出下一个字的半个笔画
+             碎字是每格独立的随机字形覆盖层，到点熄灭，形成解码效果
+
+             ─ 画面 ─
+             CROP                 从原图裁哪块，现在取满高 2300x957，桌面不被切断
+             ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量，1100x458 / 72 约 26KB；加大会更清也更肥
+
+             ─ 名牌区（都写在下面 SVG 模板里，坐标单位 = viewBox）─
+             名字      <text x="62" y="128" font-size="46" letter-spacing="5">   字号 46、字距 5；改大字号后 ✦ 与金色短线要一起右移
+             nameGrad  #6fa0f9 -> #8e63f5   名字的横向渐变（左“淼”右“清”）；x1=0 x2=1 = 从左到右
+             小字      <text x="64" y="148" font-size="13" letter-spacing="1.6" opacity="0.92">miaojiuqing
+             tagGrad   #7fe4ff -> #79c4ff -> #6f8dff   小字的三段横向渐变（青 -> 泰蓝），中间那站删掉就是双色
+             四角星    <text x="228" y="118" font-size="16">✦   金色 ✦，名字变宽时要跟着右移
+             金色短线  <rect x="63" y="161" width="54" height="2">   动画是 width 20;58;20 / dur 6s（呼吸节奏）
+             goldLine  #e8b25a 起，向右渐隐
+
+             ─ 光晕 / 粒子 ─
+             glowTeal (700,86) / glowGold (150,250)   两团呼吸光斑：改 cx/cy 换位置，改 opacity 动画换强弱
+             P 循环里的 14 颗小粒子                   位置 / 大小 / 颜色由循环里的算式生成，加数量改 i < 14 */
+          TXT
+
+      - name: patch
+        run: |
+          cat > /tmp/doc.js <<'JS'
+          const fs = require('fs');
+          let s = fs.readFileSync('scripts/hero-build.js', 'utf8');
+          const start = s.indexOf('/* ── 可调参数一览 ──');
+          const end = start < 0 ? -1 : s.indexOf('*/', start);
+          if (start < 0 || end < 0) throw new Error('hero-build param block not found');
+          const block = fs.readFileSync('/tmp/block.txt', 'utf8').replace(/\s*$/, '');
+          s = s.slice(0, start) + block + s.slice(end + 2);
+          fs.writeFileSync('scripts/hero-build.js', s);
+          console.log('hero-build block replaced');
+
+          let m = fs.readFileSync('scripts/skills-motion.js', 'utf8');
+          const head = [
+            '// 重设技术栈图标带的滚动节奏',
+            '// 用法：node scripts/skills-motion.js [秒数]',
+            '//   不传参数时读环境变量 SCROLL_DUR，再没有就默认 26 秒',
+            '//   改完由 .github/workflows/skills-motion.yml 自动提交 assets/skills.svg',
+            '// 注：这是 <img> 渲染的外部 SVG，hover 事件传不进内部，所以只能调“滚动速度”，做不了悬停暂停',
+            '//',
+            '// 条带结构：assets/skills.svg 里内嵌一张 base64 PNG（1184x48，实际是 2368x96 的 2 倍图）',
+            '//   半张 = 8 枚图标（Python / Git / C++ / Linux / OpenCV / AE / PS / MaaFramework 头像），另一半是复制',
+            '//   加图标：半张条宽 +74（PITCH）、每枚 48x48、间隔 26 → 同时改 <image width> 与 animate 的负值',
+            '//   下面 OFFSET = 半张条宽（1184 / 2 = 592），正好无缝衔接，不要手改',
+            '',
+          ].join('\n');
+          const i = m.indexOf('const fs = require');
+          if (i < 0) throw new Error('skills-motion head not found');
+          fs.writeFileSync('scripts/skills-motion.js', head + m.slice(i));
+          console.log('skills-motion head replaced');
+          JS
+          node --check /tmp/doc.js && node /tmp/doc.js
+          node --check scripts/hero-build.js && node --check scripts/skills-motion.js && echo syntax-ok
+
+      - name: commit
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add scripts/hero-build.js scripts/skills-motion.js
+          git diff --staged --quiet && exit 0
+          git commit -m 'docs: 补全可调参数注释（名牌区/渐变/碎字/图标带结构）'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
