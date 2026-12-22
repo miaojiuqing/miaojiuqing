@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/wave.svg" alt="" width="100%" />
+  <img src="./assets/wave.svg?v=2" alt="" width="100%" />
 </p>
 
 <h2 align="center">我的项目</h2>
