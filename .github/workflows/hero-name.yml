@@ -1,0 +1,51 @@
+name: Hero name v1
+
+on:
+  push:
+    paths: ['.github/workflows/hero-name.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: patch
+        run: |
+          cat > p.js <<'JS'
+          const fs = require('fs');
+          const p = 'scripts/hero-build.js';
+          let s = fs.readFileSync(p, 'utf8');
+          const need = (t) => { if (!s.includes(t)) { console.error('anchor missing: ' + t.slice(0, 50)); process.exit(1); } };
+          // 1) 名字用的蓝→紫渐变（参考图取色 #6fa0f9 → #8e63f5）
+          need('<clipPath id="frame">');
+          s = s.replace('      <clipPath id="frame">', '      <linearGradient id="nameGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fa0f9"/><stop offset="1" stop-color="#8e63f5"/></linearGradient>\n      <clipPath id="frame">');
+          // 2) 名字填充改成渐变
+          need('font-weight="700" fill="#eef4f8"');
+          s = s.replace('font-weight="700" fill="#eef4f8"', 'font-weight="700" fill="url(#nameGrad)"');
+          // 3) 名字下面 insert 青色小字 miaojiuqing
+          need('      <text x="228" y="118"');
+          s = s.replace('      <text x="228" y="118"', '      <text x="64" y="148" font-size="13" fill="#7fe4ff" letter-spacing="1.6" font-family="${FONT}" opacity="0.92">miaojiuqing</text>\n      <text x="228" y="118"');
+          // 4) 金色短横下移，给小字让位
+          need('<rect x="63" y="146" width="54"');
+          s = s.replace('<rect x="63" y="146" width="54"', '<rect x="63" y="161" width="54"');
+          fs.writeFileSync(p, s);
+          console.log('patched');
+          JS
+          node p.js
+          rm -f p.js
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add scripts/hero-build.js
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'feat(hero): 名字改蓝紫渐变，下面加青色 miaojiuqing 小字'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
