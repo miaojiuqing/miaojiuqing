@@ -8,10 +8,11 @@
    SLOT 分配            每句占用的时间 ∝ 这句的视觉宽度（CJK 21px / 拉丁 11.76px / emoji 26.88px 累加），
                         总时长恒为 T：短句更干脆、长句留得久。打字速度保持恒定（TY 是"平均句"的打字时长）
    MINHOLD              每句打完后至少停留多久（秒），0.45；不够就先压缩逐字回删的时间
+   SLOT 下限            每句 slot 不小于 打字 + MINHOLD + PAUSE + 0.08（最短回删），不够就从长句身上匀
    LEAD                 每句开头“整行碎字”占打字时长的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
    CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
    DEL_STEP / DEL_MAX   整句停留后逐字回删：每字间隔 0.055s，一句最多删 0.95s（字多按比例压）
-   TAIL                 删空后停多久再切下一句，0.5s；这段只有行首光标在闪
+   PAUSE                删空后停多久再切下一句，0.85s；这段行首光标常亮不动，是明确的“一拍”换气
    BLINK                光标闪烁半周期，0.34s（亮 0.34 / 灭 0.34）；回删期间强制常亮，不会被熄灭帧糊住
    FS / X0 / Y0         标语字号 / 左边距 / 基线，现在 21 / 62 / 198
    POOL                 碎字取字池，想换乱码风格就改这一串
@@ -44,7 +45,7 @@ const TY = +(process.env.HERO_TYPING || 1.25);
 const LEAD = 0.25, CHURN = 0.15;
 const DEL_STEP = 0.055;  // 逐字删除间隔（秒）：每删掉一个字隔这么久，越小删得越快
 const DEL_MAX = 0.95;    // 一句整体删完的时间上限，字多的句子按比例压缩
-const TAIL = 0.5;        // 全删完到下一句之间的空档，给半秒停顿
+const PAUSE = 0.85;      // 全删完到下一句之间的空档：固定的一拍换气，光标常亮不动
 const BLINK = 0.34;      // 光标闪烁半周期（亮 0.34s / 灭 0.34s）
 const MINHOLD = 0.45;    // 每句打完后至少停留多久；时间不够时先压缩逐字回删
 const FS = 21, X0 = 62, Y0 = 198;
@@ -71,24 +72,43 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
   // 按视觉宽度分配每句时长：总时长 T 不变，长句自然占得多，短句更干脆
   const WID = L.map(([t]) => Math.max(1, edges(t).slice(-1)[0]));
   const WSUM = WID.reduce((a, b) => a + b, 0), WAVG = WSUM / L.length;
+  // 每句的时间：先按宽度分，再保证不短于"打字 + 最短停留 + 空档 + 最短回删"
+  // 短句被撑起来多占的时间，从还富余的长句身上按富余量匀出去，总时长 T 不变
+  const SLOT = WID.map((w) => T * w / WSUM);
+  const floor = WID.map((w) => TY * w / WAVG + MINHOLD + PAUSE + 0.08);
+  for (let it = 0; it < 50; it++) {
+    let need = 0, spare = 0;
+    for (let i = 0; i < SLOT.length; i++) {
+      if (SLOT[i] < floor[i] - 1e-6) need += floor[i] - SLOT[i];
+      else spare += SLOT[i] - floor[i];
+    }
+    if (need < 1e-6 || spare < 1e-6) break;
+    const take = Math.min(1, need / spare);
+    for (let i = 0; i < SLOT.length; i++) {
+      const sl = SLOT[i] - floor[i];
+      if (sl > 0) SLOT[i] -= sl * take;
+    }
+  }
   const STARTS = [];
-  for (let k = 0, acc = 0; k < L.length; k++) { STARTS.push(T * acc / WSUM); acc += WID[k]; }
+  for (let k = 0, acc = 0; k < L.length; k++) { STARTS.push(acc); acc += SLOT[k]; }
   const B = [];
   L.forEach(([txt, col], i) => {
     const chars = [...txt], e = edges(txt), n = chars.length;
-    const slot = T * WID[i] / WSUM;                       // 本句分到的时间
+    const slot = SLOT[i];                                 // 本句分到的时间（已带下限保护）
     const TYi = TY * WID[i] / WAVG;                       // 打字时长按宽度缩放：每秒打的字一样多
     const t0 = STARTS[i];                                  // 本句开始（秒）
-    const k0 = +(t0 / T).toFixed(5), kh = +Math.min(0.999, (t0 + slot - 0.12) / T).toFixed(5);
+    // 本句可见区间正好铺满 [t0, t0+slot)：下一句下一拍紧接着接管，空档期光标不会提前消失
+    const k0 = +(t0 / T).toFixed(5), kh = +Math.min(0.999, (t0 + slot) / T).toFixed(5);
     const gate = `<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${T}s" repeatCount="indefinite"/>`;
-    // 逐字回删：从最后一个字开始往回删，删空后停 TAIL 秒再进下一句
+    // 逐字回删：从最后一个字开始往回删，删空后停 PAUSE 秒再进下一句
     // 回删时间 = 剩余预算（扣掉打字、停留、空档），并保证至少停留 MINHOLD 秒
-    const delBudget = Math.max(0.08, slot - TYi - TAIL - MINHOLD);
+    const delBudget = Math.max(0.08, slot - TYi - PAUSE - MINHOLD);
+    const tNext = t0 + slot;                              // 下一句的起点，本句所有动画都得在这之前收干净
     let step = Math.max(0.008, Math.min(DEL_STEP, DEL_MAX / Math.max(1, n - 1), delBudget / Math.max(1, n - 1)));
-    let tDel = t0 + slot - TAIL - step * (n - 1);          // 第一个（最后那个字）消失的时刻
+    let tDel = tNext - PAUSE - step * (n - 1);            // 第一个（最后那个字）消失的时刻
     if (tDel < t0 + TYi * 1.06) {                           // 句子太长 / 打字太慢时兜底压缩
       tDel = t0 + TYi * 1.06;
-      step = Math.max(0.008, (t0 + slot - TAIL - tDel) / Math.max(1, n - 1));
+      step = Math.max(0.008, (tNext - PAUSE - tDel) / Math.max(1, n - 1));
     }
     let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];
     for (let j = 1; j <= n; j++) {
@@ -113,7 +133,8 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
     kt.push(kh, 1); xv.push(X0, X0);
     // 光标闪烁轨道：整轮 T 内按 BLINK 排好亮/灭，但**回删窗口内强制常亮**——
     // 以前闪烁周期 0.68s 独立于删除，删到一半光标正好灭，看起来像"光标没跟上"
-    const tDelE = Math.min(t0 + slot - 0.15, tDel + step * Math.max(0, n - 1) + Math.min(0.08, step));
+    // 常亮窗口：从回删开始一直到本句隐藏（空档结束），这样"删空 -> 停一拍 -> 下一句"看得见
+    const tDelE = Math.min(T - 0.001, tDel + step * Math.max(0, n - 1) + PAUSE);
     const blinkAt = (t) => (Math.floor((t + 1e-6) / BLINK) % 2 === 0 ? 1 : 0);
     const ev = [];
     for (let t = 0; t <= T + 1e-9; t += BLINK) ev.push([+t.toFixed(5), blinkAt(t)]);
