@@ -1,18 +1,17 @@
 /* ── 可调参数一览 ──
    ─ 时间 ─
-   T / TY               一轮总时长 / 单句解码时长，来自 hero.yml 的 env：HERO_TOTAL=28、HERO_TYPING=1.25
-                        这里只是兜底默认值，平时改 workflow 里的 env 就行
+   TY                   “平均句”从碎字解码到整句的耗时，hero.yml 的 env：HERO_TYPING=1.25
+                        单句实际打字时长 = TY × 该句宽度 / 平均宽度（字多打得久、字少打得快）
 
    ─ 标语 ─
-   L                    7 句文本 + 颜色；加句就加在这里，不用手动分配时长（见下）
-   SLOT 分配            每句占用的时间 ∝ 这句的视觉宽度（CJK 21px / 拉丁 11.76px / emoji 26.88px 累加），
-                        总时长恒为 T：短句更干脆、长句留得久。打字速度保持恒定（TY 是"平均句"的打字时长）
-   MINHOLD              每句打完后至少停留多久（秒），0.45；不够就先压缩逐字回删的时间
-   SLOT 下限            每句 slot 不小于 打字 + MINHOLD + PAUSE + 0.08（最短回删），不够就从长句身上匀
+   L                    8 句文本 + 颜色；加句就加在这里，不用手动分配时长（见下）
+   SLOT 组成            每句 = 打字（时长 ∝ 视觉宽度）+ 固定停留 HOLD + 逐字回删（时长 ∝ 字数）+ 固定空档 PAUSE
+                        一圈总时长 T 不再手填，由这四段累加得出；加句 / 改长短，节奏比例不变
+   HOLD                 每句打完后的固定停留，0.9s（所有句子一样长）
+   PAUSE                删空后到下一句之间的固定空档，0.8s；这段行首光标常亮不动
    LEAD                 每句开头“整行碎字”占打字时长的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
    CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
-   DEL_STEP / DEL_MAX   整句停留后逐字回删：每字间隔 0.055s，一句最多删 0.95s（字多按比例压）
-   PAUSE                删空后停多久再切下一句，0.85s；这段行首光标常亮不动，是明确的“一拍”换气
+   DEL_STEP             逐字回删的每字间隔，0.055s；字多删得久、字少删得短
    BLINK                光标闪烁半周期，0.34s（亮 0.34 / 灭 0.34）；回删期间强制常亮，不会被熄灭帧糊住
    FS / X0 / Y0         标语字号 / 左边距 / 基线，现在 21 / 62 / 198
    POOL                 碎字取字池，想换乱码风格就改这一串
@@ -40,14 +39,12 @@ const sharp = require('sharp');
 const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SRC = process.env.HERO_SRC;
-const T = +(process.env.HERO_TOTAL || 28);
 const TY = +(process.env.HERO_TYPING || 1.25);
 const LEAD = 0.25, CHURN = 0.15;
 const DEL_STEP = 0.055;  // 逐字删除间隔（秒）：每删掉一个字隔这么久，越小删得越快
-const DEL_MAX = 0.95;    // 一句整体删完的时间上限，字多的句子按比例压缩
-const PAUSE = 0.85;      // 全删完到下一句之间的空档：固定的一拍换气，光标常亮不动
+const HOLD = 0.9;        // 每句打完后的固定停留（秒）：所有句子一致，不随长短变
+const PAUSE = 0.8;       // 删空后到下一句之间的固定空档（秒）：光标常亮不动
 const BLINK = 0.34;      // 光标闪烁半周期（亮 0.34s / 灭 0.34s）
-const MINHOLD = 0.45;    // 每句打完后至少停留多久；时间不够时先压缩逐字回删
 const FS = 21, X0 = 62, Y0 = 198;
 const CROP = { left: 0, top: 0, width: 2300, height: 957 };
 const ART_W = 1100, ART_H = 458, ART_Q = 72;
@@ -58,6 +55,7 @@ const L = [
   ['\u597d\u60f3\u6210\u4e3a\u7b97\u6cd5\u7cd5\u624b \u{1F370}', '#7fe4ff'],
   ['\u5927\u997c\u5236\u9020\u4e2d\u{1F36A}', '#e0715c'],
   ['\u7edd\u8d5e\u91cd\u6784\u4e2d\u2728', '#c9a6ff'],
+  ['\u5b9e\u8df5\u51fa\u771f\u7406', '#9ed9a8'],
   ['\u4e00\u5207\u82e6\u96be\u6e90\u81ea\u5f53\u4e8b\u8005\u80fd\u529b\u4e0d\u8db3', '#b7c7d6'],
 ];
 const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
@@ -69,53 +67,34 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
   const buf = fs.readFileSync('src.png');
   const art = await sharp(buf).extract(CROP).resize(ART_W, ART_H).webp({ quality: ART_Q }).toBuffer();
   const b64 = art.toString('base64');
-  // 按视觉宽度分配每句时长：总时长 T 不变，长句自然占得多，短句更干脆
+  // ── 时间表 ──
+  // 每句 = 打字（∝ 宽度）+ 固定停留 HOLD + 逐字回删（∝ 字数）+ 固定空档 PAUSE
+  // 一圈总时长 T 不手填，就是所有句子的和；加句 / 改句不会打乱节奏比例
   const WID = L.map(([t]) => Math.max(1, edges(t).slice(-1)[0]));
-  const WSUM = WID.reduce((a, b) => a + b, 0), WAVG = WSUM / L.length;
-  // 每句的时间：先按宽度分，再保证不短于"打字 + 最短停留 + 空档 + 最短回删"
-  // 短句被撑起来多占的时间，从还富余的长句身上按富余量匀出去，总时长 T 不变
-  const SLOT = WID.map((w) => T * w / WSUM);
-  const floor = WID.map((w) => TY * w / WAVG + MINHOLD + PAUSE + 0.08);
-  for (let it = 0; it < 50; it++) {
-    let need = 0, spare = 0;
-    for (let i = 0; i < SLOT.length; i++) {
-      if (SLOT[i] < floor[i] - 1e-6) need += floor[i] - SLOT[i];
-      else spare += SLOT[i] - floor[i];
-    }
-    if (need < 1e-6 || spare < 1e-6) break;
-    const take = Math.min(1, need / spare);
-    for (let i = 0; i < SLOT.length; i++) {
-      const sl = SLOT[i] - floor[i];
-      if (sl > 0) SLOT[i] -= sl * take;
-    }
-  }
-  const STARTS = [];
-  for (let k = 0, acc = 0; k < L.length; k++) { STARTS.push(acc); acc += SLOT[k]; }
-  const B = [];
+  const WAVG = WID.reduce((a, b) => a + b, 0) / L.length;
+  const SCH = [];
+  let T = 0;
   L.forEach(([txt, col], i) => {
-    const chars = [...txt], e = edges(txt), n = chars.length;
-    const slot = SLOT[i];                                 // 本句分到的时间（已带下限保护）
-    const TYi = TY * WID[i] / WAVG;                       // 打字时长按宽度缩放：每秒打的字一样多
-    const t0 = STARTS[i];                                  // 本句开始（秒）
+    const n = [...txt].length;
+    const TYi = TY * WID[i] / WAVG;                 // 打字时长随宽度变：每秒打的字一样多
+    const delDur = DEL_STEP * (n - 1);              // 回删时长随字数变：一个字一个字往回删
+    SCH.push({ i, txt, col, n, t0: T, TYi, delDur, slot: TYi + HOLD + delDur + PAUSE });
+    T += TYi + HOLD + delDur + PAUSE;
+  });
+  const B = [];
+  SCH.forEach(({ i, txt, col, n, t0, TYi, delDur, slot }) => {
+    const chars = [...txt], e = edges(txt);
     // 本句可见区间正好铺满 [t0, t0+slot)：下一句下一拍紧接着接管，空档期光标不会提前消失
     const k0 = +(t0 / T).toFixed(5), kh = +Math.min(0.999, (t0 + slot) / T).toFixed(5);
     const gate = `<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${T}s" repeatCount="indefinite"/>`;
-    // 逐字回删：从最后一个字开始往回删，删空后停 PAUSE 秒再进下一句
-    // 回删时间 = 剩余预算（扣掉打字、停留、空档），并保证至少停留 MINHOLD 秒
-    const delBudget = Math.max(0.08, slot - TYi - PAUSE - MINHOLD);
-    const tNext = t0 + slot;                              // 下一句的起点，本句所有动画都得在这之前收干净
-    let step = Math.max(0.008, Math.min(DEL_STEP, DEL_MAX / Math.max(1, n - 1), delBudget / Math.max(1, n - 1)));
-    let tDel = tNext - PAUSE - step * (n - 1);            // 第一个（最后那个字）消失的时刻
-    if (tDel < t0 + TYi * 1.06) {                           // 句子太长 / 打字太慢时兜底压缩
-      tDel = t0 + TYi * 1.06;
-      step = Math.max(0.008, (tNext - PAUSE - tDel) / Math.max(1, n - 1));
-    }
+    const step = n > 1 ? delDur / (n - 1) : 0;
+    const tDel = t0 + TYi + HOLD;                   // 打完 + 固定停留 HOLD 之后开始回删
     let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];
     for (let j = 1; j <= n; j++) {
       // 前 25% 时间整行都是碎字，之后从左到右逐个锁真字
       const sec = t0 + TYi * (LEAD + (1 - LEAD) * j / n);
       // 真字：tspan 走原生排版，不会串位、也不会露半个字
-      const hsec = tDel + step * (n - j);                 // 这个字被删掉的时刻（最后一个字最先走）
+      const hsec = tDel + step * (n - j);             // 这个字被删掉的时刻（最后一个字最先走）
       tsp += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;${+(sec / T).toFixed(5)};${+(hsec / T).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></tspan>`;
       // 碎字覆盖层：每格按 ~0.15s 一个随机字形轮转，到点熄灭
       const winSec = sec - t0;
@@ -131,10 +110,10 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
     // 光标跟着删除往回退：每删掉一个字，就退回那个字的左边
     for (let j = n; j >= 1; j--) { kt.push(+((tDel + step * (n - j)) / T).toFixed(5)); xv.push(+(X0 + e[j - 1]).toFixed(2)); }
     kt.push(kh, 1); xv.push(X0, X0);
-    // 光标闪烁轨道：整轮 T 内按 BLINK 排好亮/灭，但**回删窗口内强制常亮**——
-    // 以前闪烁周期 0.68s 独立于删除，删到一半光标正好灭，看起来像"光标没跟上"
-    // 常亮窗口：从回删开始一直到本句隐藏（空档结束），这样"删空 -> 停一拍 -> 下一句"看得见
-    const tDelE = Math.min(T - 0.001, tDel + step * Math.max(0, n - 1) + PAUSE);
+    // 光标闪烁轨道：整轮 T 内按 BLINK 排好亮/灭，但**回删 + 空档期间强制常亮**——
+    // 以前闪烁周期独立于删除，删到一半光标正好灭，看起来像"光标没跟上"；
+    // 空档期如果还在闪，那一拍就会被吃掉，看着像根本没停顿
+    const tDelE = Math.min(T - 0.001, tDel + delDur + PAUSE);
     const blinkAt = (t) => (Math.floor((t + 1e-6) / BLINK) % 2 === 0 ? 1 : 0);
     const ev = [];
     for (let t = 0; t <= T + 1e-9; t += BLINK) ev.push([+t.toFixed(5), blinkAt(t)]);
@@ -186,5 +165,5 @@ ${B.join('\n')}
   </svg>
   `;
   fs.writeFileSync('assets/hero.svg', svg);
-  console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length);
+  console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length, 'total ' + T.toFixed(2) + 's');
 })().catch(e => { console.error(e); process.exit(1); });
