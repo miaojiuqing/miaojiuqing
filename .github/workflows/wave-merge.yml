@@ -1,0 +1,26 @@
+name: Merge wave into hero
+
+# 波浪源文件是 assets/wave.svg，这里在横幅重建后把它内联进 hero.svg。
+on: [workflow_dispatch]
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: merge
+        run: |
+          node scripts/wave-merge.js
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add assets/hero.svg
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'chore: 波浪合并进 hero.svg'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
