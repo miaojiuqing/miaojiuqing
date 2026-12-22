@@ -4,6 +4,8 @@
 
 <h2 align="center">我的项目</h2>
 
+<p align="center"><sub>独立开发 · MaaFramework 生态</sub></p>
+
 <details>
 <summary>&nbsp;<b>SLIMEIM_Maa</b> &nbsp;·&nbsp; 魔王与龙的建国谭自动化小助手</summary>
 
@@ -87,6 +89,20 @@
 <a href="https://github.com/miaojiuqing/Maa_Kes" target="_blank">→ 进入仓库</a>
 
 </details>
+
+<h3 align="center">参与开发的项目</h3>
+
+<p align="center"><sub>以上游贡献者身份提交过 PR 的仓库</sub></p>
+
+| 项目 | 我做的部分 | 提交 |
+| :-- | :-- | :-- |
+| [**MaaFramework**](https://github.com/MaaXYZ/MaaFramework)<br/><sub>官方框架 · 文档</sub> | 把 SLIMEIM_Maa、Maa_bbb、Maa_Kes 收录进官方「社区项目实践」 | <sub>4 PR</sub> |
+| [**MaaYYs-win32**](https://github.com/b1n4he/MaaYYs-win32)<br/><sub>阴阳师 · Windows 桌面端</sub> | 桌面端 Win32 控制器：`PrintWindow` 截图 + 后台窗口消息点击，整套任务不依赖模拟器 / ADB | <sub>69 commits</sub> |
+| [**MaaYYs**](https://github.com/TanyaShue/MaaYYs)<br/><sub>阴阳师 · 模拟器版</sub> | 自动斗技全流程与晋升 / 结算界面处理、下载弹窗拒绝、阴界之门节点超时修复 | <sub>20 commits · 16 PR</sub> |
+| [**MAA_Punish**](https://github.com/overflow65537/MAA_Punish)<br/><sub>战双帕弥什</sub> | 通行证领取流程、涂装未下载弹窗识别、幻痛囚笼卡结算、CI 自动补全 | <sub>9 commits · 13 PR</sub> |
+| [**AUTO-MAS**](https://github.com/AUTO-MAS-Project/AUTO-MAS)<br/><sub>模拟器自动化管理</sub> | 模拟器冷启动兜底、adb 断连自动重连、异常日志可读化，并补了定时开机 / 定时启动文档 | <sub>5 PR · 文档 6 PR</sub> |
+
+<p align="center"><sub>另有 MXU、MFW-PyQt6、auto-mas-plugin-game-mumu 等仓库的零散修复 · 他人仓库累计约 260 次提交</sub></p>
 
 <br />
 
