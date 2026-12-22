@@ -71,7 +71,8 @@ jobs:
           const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
           const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
           (async () => {
-            let buf = null;
+            // 优先用 curl 预先下载好的 src.png（GitHub runner 直连源站容易被拦），没有再自己拉
+            let buf = fs.existsSync('src.png') ? fs.readFileSync('src.png') : null;
             for (let i = 0; i < 3 && !buf; i++) {
               try {
                 const res = await fetch(SRC, { redirect: 'follow' });
@@ -138,10 +139,18 @@ jobs:
             console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length, 'bytes');
           })().catch(e => { console.error(e); process.exit(1); });
           JS
+          # 先用 curl 把原图拉下来（node fetch 在 runner 上容易被拦/跳转失败）
           ok=0
-          node build.js > /tmp/build.log 2>&1 && ok=1
+          : > /tmp/build.log
+          rm -f src.png
+          for i in 1 2 3; do
+            curl -sSL -A 'Mozilla/5.0' --max-time 90 -o src.png "$HERO_SRC" 2>>/tmp/build.log && [ -s src.png ] && break
+            echo "download attempt $i failed" >> /tmp/build.log
+            sleep 5
+          done
+          if [ -s src.png ] && node build.js >> /tmp/build.log 2>&1; then ok=1; fi
           cat /tmp/build.log
-          rm -f build.js
+          rm -f build.js src.png
           if [ "$ok" = "1" ]; then
             git add assets/hero.svg
             if git diff --staged --quiet; then echo 'no change'; exit 0; fi
