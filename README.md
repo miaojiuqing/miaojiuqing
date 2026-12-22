@@ -1,10 +1,7 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=11" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=12" alt="淼九清 · 聪音" width="100%" />
 </p>
 
-<p align="center">
-  <img src="./assets/wave.svg?v=3" alt="" width="100%" />
-</p>
 
 <h2 align="center">我的项目</h2>
 
@@ -127,7 +124,7 @@
   <a href="https://www.aplaybox.com/u/842348644" target="_blank"><img src="https://img.shields.io/badge/%E6%A8%A1%E4%B9%8B%E5%B1%8B-%E6%B7%BC%E4%B9%9D%E6%B8%85-5b8ff9?style=for-the-badge" alt="模之屋" /></a>
   <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2997550053&amp;site=qq&amp;menu=yes" target="_blank"><img src="https://img.shields.io/badge/QQ-2997550053-12B7F5?style=for-the-badge&amp;logo=tencentqq&amp;logoColor=fff" alt="QQ" /></a>
   <a href="https://ac.nowcoder.com/acm/contest/profile/56484893" target="_blank"><img src="https://img.shields.io/badge/%E7%89%9B%E5%AE%A2-%E6%B7%BC%E4%B9%9D%E6%B8%85-00b3a1?style=for-the-badge" alt="牛客" /></a>
-  <a href="https://afdian.com/feed" target="_blank"><img src="https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E6%B7%BC%E4%B9%9D%E6%B8%85-946CE6?style=for-the-badge" alt="爱发电" /></a>
+  <a href="https://afdian.com/feed" target="_blank"><img src="https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E6%B7%BC%E4%B9%9D%E6%B8%85-946CE6?style=for-the-badge&logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAEAAAAAxCAYAAABqF6%2B6AAAABGdBTUEAALGPC%2FxhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAABmJLR0QA%2FwD%2FAP%2BgvaeTAAAAB3RJTUUH6gwWAzEzsEKv%2BwAAAehJREFUaN7dmkESwyAIRTWT%2B1%2FZrtKxRhHkg1iWaar8JxIwyaWUxDDqpswZIKrdi6Lb%2B46F0APAFf4XdgnEH7vKlD0R0BNeCy5pDOdoMLMckNMcztF2JzrsUeKlecUNcBsBz8RSKGhzi7prcD1iiJdE56JlAG2yqyFEBFHDUNuoDqiFR4BQJteXfcxVKXxKtofWKtfkz%2FA9BzBqa4p9zYNmaDZQpMhQRW4mukEJTRQQzZ5u%2FWWNkQHtMDm%2BpfOIcbgAtCBGTln0FyIIUgBWUFDixRAQALhOeAgXQ7gZA61aO2HIdvrSD%2FES2avZd4hnLQAyAgrzmrXwdh5yK6IjgOPQzpB%2FwfAEsEs4Oa8XgEil849ZPgVCC38MFQHRW%2BmhLwgA0cWPfEwp6bcAqonZZpoIOF68FgBXfLQTJQiA9vR4dt9OCKEqwd2iX4u1AoC7%2BvXvO%2FID60DXIwIiJccXlKhbQPsabAb9O25UAAhjQVgphOoe2%2Fr7IO3xeJ78XqybIU%2FhKzDMeoGI1sspeRUA98Bzh0iRaSIgGoRRV9o7hvtes3gxsqvo6YmfGiIH9CLBKxpGc7EXAfUU6B0%2FS0pmqWjKD5EhH4PUF2babcKJqCXIFnWA96d2qujyejcY8Q2yOYCRw9YfW4jsA9ylhVfU%2BDHWAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTEyLTIyVDAzOjQ5OjUxKzAwOjAwI7OFNwAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMi0yMlQwMzo0OTo1MSswMDowMFLuPYsAAAAASUVORK5CYII%3D" alt="爱发电" /></a>
 </p>
 
 <br />
