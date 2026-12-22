@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero.svg?v=43" alt="淼九清 · 聪音" width="100%" />
+  <img src="./assets/hero.svg?v=44" alt="淼九清 · 聪音" width="100%" />
 </p>
 
 <h2 align="center">项目</h2>
