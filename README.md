@@ -116,8 +116,6 @@
   <img src="./profile/top-langs.svg" height="165" alt="常用语言" />
 </p>
 
-<p align="center"><sub>（Jupyter Notebook 太多，论外）</sub></p>
-
 <p align="center">
   <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Commit-3389-4aa8ff?style=for-the-badge&logo=git&logoColor=white" alt="累计 Commit" />
   <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Star-442-ffd66b?style=for-the-badge&logo=github&logoColor=1a2030" alt="累计 Star" />
