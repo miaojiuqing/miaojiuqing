@@ -18,17 +18,22 @@ jobs:
           fetch-depth: 0
       - name: restore files from 62f77f1
         run: |
-          set -e
           SHA=62f77f1da7c863d70a1f7db44d7b1e011836f5d0
-          git checkout $SHA -- assets/hero.svg assets/wave.svg .github/workflows/hero.yml
-          ls -l assets/hero.svg assets/wave.svg
+          {
+            echo "== git rev-parse HEAD"; git rev-parse HEAD
+            echo "== cat-file type of $SHA"; git cat-file -t $SHA
+            echo "== checkout"
+            git checkout $SHA -- assets/hero.svg assets/wave.svg .github/workflows/hero.yml
+            echo "checkout rc=$?"
+            echo "== ls assets"
+            ls -l assets/
+            echo "== git status"
+            git status --short
+          } > diag.txt 2>&1
+          cat diag.txt
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
           git add -A
-          if git diff --staged --quiet; then echo 'nothing to do'; exit 0; fi
-          git commit -m 'revert(hero): 波浪回到独立文件版（b037c3e），横幅恢复无波浪'
-          for i in 1 2 3; do
-            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
-            sleep 5
-          done
-          exit 1
+          git commit -m 'revert(hero): 波浪回到独立文件版（b037c3e）+ diag' || echo 'commit skipped'
+          git push origin HEAD:main || echo 'PUSH_FAILED'
+          exit 0
