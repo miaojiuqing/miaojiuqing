@@ -8,7 +8,7 @@
                         单句实际打字时长 = TY × 该句宽度 / 平均宽度（字多打得久、字少打得快）
 
    ─ 标语 ─
-   L                    8 句文本 + 颜色；加句就加在这里，不用手动分配时长（见下）
+   L                    8 句文本 + 颜色，在 scripts/lines.js；加句只加那里，不用分配时长（见下）
    SLOT 组成            每句 = 打字（时长 ∝ 视觉宽度）+ 固定停留 HOLD + 逐字回删（时长 ∝ 字数）+ 固定空档 PAUSE
                         一圈总时长 T 不再手填，由这四段累加得出；加句 / 改长短，节奏比例不变
    HOLD                 每句打完后的固定停留，0.9s（所有句子一样长）
@@ -52,16 +52,7 @@ const BLINK = 0.34;      // 光标闪烁半周期（亮 0.34s / 灭 0.34s）
 const FS = 21, X0 = 62, Y0 = 198;
 const CROP = { left: 0, top: 0, width: 2300, height: 957 };
 const ART_W = 1100, ART_H = 458, ART_Q = 72;
-const L = [
-  ["Hello, I'm miaojiuqing \u{1F44B}", '#e8b25a'],
-  ['\u4f60\u597d \u5e0c\u671b\u4f60\u5bf9\u6211\u7684\u7b80\u79f0\u662f\u6dfc\u6e05\u800c\u4e0d\u662f\u4e5d\u6e05', '#8fc0b5'],
-  ['\u6b63\u5728\u52aa\u529b\u63d0\u5347\u7f16\u7801\u80fd\u529b \u{1F4DA}', '#e8eef4'],
-  ['\u597d\u60f3\u6210\u4e3a\u7b97\u6cd5\u9ad8\u624b\u554a', '#7fe4ff'],
-  ['\u5927\u997c\u5236\u9020\u4e2d\u{1F36A}', '#e0715c'],
-  ['\u7edd\u8d5e\u91cd\u6784\u4e2d\u2728', '#c9a6ff'],
-  ['\u5b9e\u8df5\u51fa\u771f\u7406', '#9ed9a8'],
-  ['\u4e00\u5207\u82e6\u96be\u6e90\u81ea\u5f53\u4e8b\u8005\u80fd\u529b\u4e0d\u8db3', '#b7c7d6'],
-];
+const L = require('./lines.js');   // 8 句文本 + 颜色，见 scripts/lines.js（改文案只动那个文件）
 const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
 const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

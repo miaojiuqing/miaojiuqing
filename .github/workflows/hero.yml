@@ -1,7 +1,7 @@
 name: Build hero banner
 
-# 触发：改本文件、或改 scripts/hero-build.js、或换 assets/hero-src.png 都会重建
-# v8：原图已入库（assets/hero-src.png，2560x957），不再从 CDN 拉图，构建不再依赖外网图片
+# 触发：改本文件、或改 scripts/hero-build.js、或改 scripts/lines.js（标语文案）、或换 assets/hero-src.png 都会重建
+# v9：标语八句拆到 scripts/lines.js，改文案不用再动构建脚本
 #     每句 = 打字（按长度变）+ 固定停留 0.9s + 逐字回删（按字数变）+ 固定空档 0.8s
 on:
   workflow_dispatch:
@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/hero.yml'
       - 'scripts/hero-build.js'
+      - 'scripts/lines.js'
       - 'assets/hero-src.png'
 
 permissions:
