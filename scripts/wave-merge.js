@@ -9,11 +9,11 @@
  * 四处必须守住的边界（改错就会露出拼接线）：
  *   1. 横幅本体仍然被 clipPath#frame 裁在 300px 内 —— 否则左下角那团暖光会漏进
  *      波浪区，在 y=300 处形成一块发亮的矩形；
- *   2. 垫底矩形放在 clip 组之外，铺满 880x354，填 wvbase 渐变（波浪区的色调），
- *      它在 y=300 处必须是纯 #0d1117，接缝才不可见；
- *   3. 横幅最后 60px 加一层到 #0d1117 的收口渐变，把亮到边上的暖光压下去，
+ *   2. 垫底矩形放在 clip 组之外，铺满 880x354，填 wvbase：横幅末端 #05080b（近纯黑）
+ *      → 画布底部 #0d1117（正好等于页面底色，所以图片底边看不出来）；
+ *   3. 横幅最后 60px 加一层收口渐变到 #05080b，把亮到边上的暖光压下去，
  *      否则接缝处会有一条发亮的横带；
- *   4. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.34 平滑升起。
+ *   4. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.14 极淡地升起。
  */
 const fs = require('fs');
 
@@ -24,14 +24,15 @@ const BASE = 300;         // 横幅本体高度
 const WV_H = 54;          // 波浪区高度，与 wave.svg 画布一致
 const PAGE = '#0d1117';   // GitHub 深色页面底色
 const CAP_H = 60;         // 横幅底部收口渐变高度
-// 波浪区底色：从横幅底边（必须是纯 #0d1117，接缝才不可见）向下渗一点横幅的色调，
-// 到画布底部再收回 #0d1117 —— 于是画布在哪结束看不出来，波浪像浮在同一片空间里
-const TINT = process.env.WV_TINT || '#101f2b';   // 渗色峰值
-const TINT_AT = process.env.WV_TINT_AT || '0.30'; // 峰值位置（0=横幅底边，1=画布底边）
+// 水面色：横幅末端收到的近纯黑。波浪区从这里起步，单调回升到页面底色，
+// 两段用同一个颜色对接 —— 接缝处色差约 1 级
+const DEEP = process.env.WV_DEEP || '#05080b';
+// 浪脊上方那层水面包的浓度：太大就会在黑色水面里显出一条灰雾带
+const BAND_A1 = process.env.WV_BAND_A1 || '0.10';
+const BAND_A2 = process.env.WV_BAND_A2 || '0.14';
 const WAVE_BASE_GRAD =
   `<linearGradient id="wvbase" gradientUnits="userSpaceOnUse" x1="0" y1="${BASE}" x2="0" y2="${BASE + WV_H}">` +
-  `<stop offset="0" stop-color="${PAGE}"/>` +
-  `<stop offset="${TINT_AT}" stop-color="${TINT}"/>` +
+  `<stop offset="0" stop-color="${DEEP}"/>` +
   `<stop offset="1" stop-color="${PAGE}"/></linearGradient>`;
 
 let hero = fs.readFileSync(HERO, 'utf8');
@@ -49,8 +50,8 @@ const wave = fs.readFileSync(WAVE, 'utf8')
     /<linearGradient id="band"[\s\S]*?<\/linearGradient>/,
     `<linearGradient id="band" x1="0" y1="0" x2="0" y2="1">` +
       `<stop offset="0" stop-color="#0e1a26" stop-opacity="0"/>` +
-      `<stop offset="0.55" stop-color="#0e1a26" stop-opacity="0.30"/>` +
-      `<stop offset="1" stop-color="#0e1a26" stop-opacity="0.34"/></linearGradient>`
+      `<stop offset="0.55" stop-color="#0e1a26" stop-opacity="${BAND_A1}"/>` +
+      `<stop offset="1" stop-color="#0e1a26" stop-opacity="${BAND_A2}"/></linearGradient>`
   );
 
 const before = hero.length;
@@ -61,7 +62,7 @@ hero = hero.replace(
   `width="880" height="${H}" viewBox="0 0 880 ${H}" ${MARK}`
 );
 
-// 2. 垫底矩形 + 波浪区色调渐变；放在 clip 组之前，所以不会被 300px 的裁切影响
+// 2. 水面色垫底 + 波浪区色调；放在 clip 组之前，所以不会被 300px 的裁切影响
 hero = hero.replace('</defs>', WAVE_BASE_GRAD + '</defs>');
 hero = hero.replace(
   '<g clip-path="url(#frame)">',
@@ -73,8 +74,9 @@ hero = hero.replace(
 hero = hero.replace(
   '</defs>',
   `<linearGradient id="wvcap" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="${PAGE}" stop-opacity="0"/>` +
-    `<stop offset="1" stop-color="${PAGE}" stop-opacity="1"/></linearGradient></defs>`
+    `<stop offset="0" stop-color="${DEEP}" stop-opacity="0"/>` +
+    `<stop offset="0.45" stop-color="${DEEP}" stop-opacity="0.72"/>` +
+    `<stop offset="1" stop-color="${DEEP}" stop-opacity="1"/></linearGradient></defs>`
 );
 const capEnd = hero.lastIndexOf('</g>');
 hero =
