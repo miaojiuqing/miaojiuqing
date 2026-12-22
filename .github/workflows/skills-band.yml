@@ -1,7 +1,4 @@
-name: skills band rebuild (one-shot)
-
-# 一次性：把技术栈图标带 8 枚扩到 12 枚（+Docker / X-AnyLabeling / 微信开发者工具 / Keil）
-# 跑完请删掉本文件：改的是 assets/skills.svg（base64 长条）、README 的 ?v、scripts/skills-motion.js 的 OFFSET
+name: Rebuild skills band
 
 on:
   workflow_dispatch:
@@ -17,29 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '20'
-
-      - name: Install sharp + fetch icons
-        run: |
-          npm init -y >/dev/null 2>&1 || true
-          npm i --no-save sharp@0.33.5 >/dev/null
-          curl -sSL -o /tmp/docker.svg "https://cdn.simpleicons.org/docker/2496ED"
-          curl -sSL -o /tmp/xa.png     "https://raw.githubusercontent.com/CVHub520/X-AnyLabeling/main/anylabeling/resources/images/icon.png"
-          curl -sSL -o /tmp/wx.png     "https://aka.doubaocdn.com/l/AZD1aFLme4"
-          curl -sSL -o /tmp/keil.png   "https://aka.doubaocdn.com/l/l6MtVqq6UX"
-          ls -l /tmp/docker.svg /tmp/xa.png /tmp/wx.png /tmp/keil.png
-
+          python-version: '3.12'
+      - name: Install Pillow
+        run: pip install --quiet pillow
       - name: Rebuild strip
-        run: node scripts/_band.js
-
+        run: python scripts/_band.py
       - name: Commit
         run: |
-          git config user.name miaojiuqing
-          git config user.email miaojiuqing@users.noreply.github.com
+          set -x
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/skills.svg README.md scripts/skills-motion.js
-          git diff --staged --quiet && exit 0
-          git commit -m 'feat(skills): 图标带扩到 12 枚（Docker/X-AnyLabeling/微信开发者工具/Keil）'
-          git push origin HEAD:main
+          if git diff --staged --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "chore: 技术栈图标带扩到 12 枚"
+          ok=0
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main || true
+            if git push origin HEAD:main; then ok=1; break; fi
+            sleep 5
+          done
+          test "$ok" = 1
