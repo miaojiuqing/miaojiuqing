@@ -84,6 +84,7 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
       <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></radialGradient>
       <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.95"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></linearGradient>
       <linearGradient id="nameGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fa0f9"/><stop offset="1" stop-color="#8e63f5"/></linearGradient>
+      <linearGradient id="tagGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe4ff"/><stop offset="0.55" stop-color="#79c4ff"/><stop offset="1" stop-color="#6f8dff"/></linearGradient>
       <clipPath id="frame"><rect x="0" y="0" width="880" height="366"/></clipPath>
     </defs>
     <g clip-path="url(#frame)">
@@ -95,7 +96,7 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
       <ellipse cx="700" cy="86" rx="240" ry="140" fill="url(#glowTeal)"><animate attributeName="opacity" values="0.45;1;0.45" dur="7.5s" repeatCount="indefinite"/></ellipse>
       <ellipse cx="150" cy="250" rx="240" ry="130" fill="url(#glowGold)"><animate attributeName="opacity" values="0.35;0.95;0.35" dur="9.5s" repeatCount="indefinite"/></ellipse>
 ${P}      <text x="62" y="128" font-size="46" font-weight="700" fill="url(#nameGrad)" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
-      <text x="64" y="148" font-size="13" fill="#7fe4ff" letter-spacing="1.6" font-family="${FONT}" opacity="0.92">miaojiuqing</text>
+      <text x="64" y="148" font-size="13" fill="url(#tagGrad)" letter-spacing="1.6" font-family="${FONT}" opacity="0.92">miaojiuqing</text>
       <text x="228" y="118" font-size="16" fill="#e8b25a" font-family="${FONT}">\u2726</text>
       <rect x="63" y="161" width="54" height="2" rx="1" fill="url(#goldLine)"><animate attributeName="width" values="20;58;20" dur="6s" repeatCount="indefinite"/></rect>
 ${B.join('\n')}
