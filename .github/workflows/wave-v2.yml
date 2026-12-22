@@ -1,0 +1,31 @@
+name: Wave v2
+
+# 一次性：把 hero.svg 回到未合并态，再用修好的 wave-merge.js 重新合并。
+on:
+  push:
+    paths: ['.github/workflows/wave-v2.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: merge
+        run: |
+          git show 59f7d9d154f07c9423d2a1aebceaa7c06fd2d13d:assets/hero.svg > assets/hero.svg
+          node scripts/wave-merge.js
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add assets/hero.svg
+          git commit -m 'fix(wave): 横幅底部收口，消除 y=300 处的拼接线'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

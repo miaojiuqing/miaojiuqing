@@ -1,35 +1,38 @@
 #!/usr/bin/env node
 /**
- * 把 assets/wave.svg 的三层设计（水面包渐变 + 两条浪脊）合进 assets/hero.svg。
+ * 把 assets/wave.svg 的三层波浪（水面包渐变 + 金/玉青两条浪脊）合进 assets/hero.svg。
  *
- * 为什么要有这一步：横幅（Build hero banner）只画 880x300 的横幅本体，
- * 波浪单独维护在 assets/wave.svg 里好调参；这里把它整体下移 300px 内联进
- * 同一个 SVG，画布顺势拉高到 880x354 —— 于是页面上只有一个文件，不存在
- * 两个图片之间的缝。
+ * 为什么要有这一步：横幅（Build hero banner）只画 880x300 的本体，波浪单独维护在
+ * assets/wave.svg 里好调参；这里把它整体下移 300px 内联进同一个 SVG，画布顺势拉高
+ * 到 880x354 —— 页面上只剩一个文件，不存在两张图之间的缝。
  *
- * 两个关键点：
- *   1. 画布底部先铺一层 #0d1117（页面底色），波浪渐变淡完就自然接到页面上；
- *   2. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.34，
- *      横幅底边和波浪之间就没有任何台阶。
+ * 四处必须守住的边界（改错就会露出拼接线）：
+ *   1. 横幅本体仍然被 clipPath#frame 裁在 300px 内 —— 否则左下角那团暖光会漏进
+ *      波浪区，在 y=300 处形成一块发亮的矩形；
+ *   2. 页面底色 #0d1117 的垫底矩形放在 clip 组之外，铺满 880x354；
+ *   3. 横幅最后 60px 加一层到 #0d1117 的收口渐变，把亮到边上的暖光压下去，
+ *      否则接缝处会有一条发亮的横带；
+ *   4. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.34 平滑升起。
  */
 const fs = require('fs');
 
 const HERO = 'assets/hero.svg';
 const WAVE = 'assets/wave.svg';
-const MARK = 'data-wv="1"';
-const WV_H = 54;          // 波浪区高度，与 wave.svg 画布一致
+const MARK = 'data-wv="2"';
 const BASE = 300;         // 横幅本体高度
+const WV_H = 54;          // 波浪区高度，与 wave.svg 画布一致
 const PAGE = '#0d1117';   // GitHub 深色页面底色
+const CAP_H = 60;         // 横幅底部收口渐变高度
 
 let hero = fs.readFileSync(HERO, 'utf8');
-if (hero.includes(MARK)) {
-  console.log('hero.svg 已合并过波浪，跳过');
+if (hero.includes('data-wv')) {
+  console.log('hero.svg 已是合并态，跳过');
   process.exit(0);
 }
 
 const H = BASE + WV_H;
 
-let wave = fs.readFileSync(WAVE, 'utf8')
+const wave = fs.readFileSync(WAVE, 'utf8')
   .replace(/^[\s\S]*?<svg[^>]*>/, '')
   .replace(/<\/svg>\s*$/, '')
   .replace(
@@ -41,28 +44,37 @@ let wave = fs.readFileSync(WAVE, 'utf8')
   );
 
 const before = hero.length;
-hero = hero
-  // 画布拉高到 354，并打上标记供下次判重
-  .replace(
-    'width="880" height="300" viewBox="0 0 880 300"',
-    `width="880" height="${H}" viewBox="0 0 880 ${H}" ${MARK}`
-  )
-  // 裁切框跟着变高，否则 300px 以下的波浪会被裁掉
-  .replace(
-    '<clipPath id="frame"><rect x="0" y="0" width="880" height="300"/></clipPath>',
-    `<clipPath id="frame"><rect x="0" y="0" width="880" height="${H}"/></clipPath>`
-  )
-  // 整块画布先铺页面底色：波浪淡到 0 之后露出的就是这个色，接页面无缝
-  .replace(
-    '<rect width="880" height="300" fill="url(#bg)"/>',
-    `<rect width="880" height="${H}" fill="${PAGE}"/>` +
-      `<rect width="880" height="300" fill="url(#bg)"/>`
-  );
 
-// 波浪组插到裁切组闭合之前
-const close = hero.lastIndexOf('</g>');
-if (close < 0) throw new Error('hero.svg 结构异常：找不到 </g>');
-hero = hero.slice(0, close) + `<g transform="translate(0,${BASE})">${wave}</g>` + hero.slice(close);
+// 1. 画布拉高到 354，并打上标记供下次判重
+hero = hero.replace(
+  'width="880" height="300" viewBox="0 0 880 300"',
+  `width="880" height="${H}" viewBox="0 0 880 ${H}" ${MARK}`
+);
+
+// 2. 页面底色垫在最底层；放在 clip 组之前，所以不会被 300px 的裁切影响
+hero = hero.replace(
+  '<g clip-path="url(#frame)">',
+  `<rect width="880" height="${H}" fill="${PAGE}"/>\n  <g clip-path="url(#frame)">`
+);
+
+// 3. 横幅底部补一层「收口」渐变：左下角那团暖光会一直亮到 y=300，
+//    不压掉的话它会在接缝处留下一条发亮的横带
+hero = hero.replace(
+  '</defs>',
+  `<linearGradient id="wvcap" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${PAGE}" stop-opacity="0"/>` +
+    `<stop offset="1" stop-color="${PAGE}" stop-opacity="1"/></linearGradient></defs>`
+);
+const capEnd = hero.lastIndexOf('</g>');
+hero =
+  hero.slice(0, capEnd) +
+  `<rect x="0" y="${BASE - CAP_H}" width="880" height="${CAP_H}" fill="url(#wvcap)"/>` +
+  hero.slice(capEnd);
+
+// 4. 波浪组挂到横幅之后，位于 clip 组之外，避免被 300px 裁掉
+const end = hero.lastIndexOf('</svg>');
+if (end < 0) throw new Error('hero.svg 结构异常：找不到 </svg>');
+hero = hero.slice(0, end) + `<g transform="translate(0,${BASE})">${wave}</g>\n` + hero.slice(end);
 
 fs.writeFileSync(HERO, hero);
 console.log(`hero.svg ${before} -> ${hero.length} bytes（画布 880x${H}）`);
