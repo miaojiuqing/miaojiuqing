@@ -47,6 +47,7 @@ jobs:
              CROP                 从原图裁哪块（左边 2300x784，右边多余部分直接丢掉）
              ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 18KB，加大会更清也更肥）
              FS / X0 / Y0         标语字号 / 左边距 / 基线
+             WV_*                 底部波浪：高度 / 振幅 / 波长 / 速度 / 采样精度
              名字、金色短横、两团光晕的坐标在下方 <text> / <rect> / <ellipse> 里直接改 */
           const fs = require('fs');
           const sharp = require('sharp');
@@ -57,6 +58,16 @@ jobs:
           const FS = 21, X0 = 62, Y0 = 198;                // 标语字号 / 左边距 / 基线
           const CROP = { left: 0, top: 0, width: 2300, height: 784 }; // 裁切区：保留聪音与桌面，去掉右侧多余背景
           const ART_W = 1100, ART_H = 375, ART_Q = 72;     // 内嵌图尺寸（画布 880x300 的 1.25 倍）与 webp 质量
+          // ── 底部波浪：直接画在横幅画布最下方，和横幅同一个文件，不存在拼接缝 ──
+          //    浪脊以下渐变到页面底色 #0d1117，所以横幅下边缘与页面自然接上
+          const WV_BASE = 262;   // 浪脊基准高度（画布共 300 高，越大越靠下）
+          const WV_AMP = 7;      // 主振幅 px：浪高低起伏的幅度
+          const WV_AMP2 = 3;     // 次振幅 px：两段正弦叠加，波形不至于太机械
+          const WV_LAM = 220;    // 主波长，必须整除 880（880/220=4），否则平移一圈会跳一下
+          const WV_LAM2 = 440;   // 次波长
+          const WV_DUR = 26;     // 一整屏平移耗时（秒），越小越快
+          const WV_STEP = 6;     // 折线采样步长 px，越小越圆滑、文件越大
+          const WV_CREST2 = 9;   // 第二条淡浪脊相对第一条下移多少 px
           const L = [
             ["Hello, I'm miaojiuqing \u{1F44B}", '#e8b25a'],
             ['\u4f60\u597d \u6211\u662f\u6dfc\u6e05 \u2728', '#8fc0b5'],
@@ -107,6 +118,20 @@ jobs:
               const du = 9 + (i % 5) * 2, b = (i * 0.7).toFixed(1);
               P += `    <circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0"><animate attributeName="cy" values="${y};${y - 34};${y}" dur="${du}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="${du}s" begin="${b}s" repeatCount="indefinite"/></circle>\n`;
             }
+            // 浪脊折线：x 从 -880 到 1760（两屏宽），平移 -880 正好接上
+            const wvY = (x, off) => WV_BASE + off + WV_AMP * Math.sin(2 * Math.PI * x / WV_LAM) + WV_AMP2 * Math.sin(2 * Math.PI * x / WV_LAM2 + 0.9);
+            const wvLine = off => { let d = ''; for (let x = -880; x <= 1760; x += WV_STEP) d += (d ? ' L ' : 'M ') + x + ',' + wvY(x, off).toFixed(1); return d; };
+            const wvBand = `${wvLine(0)} L 1760,300 L -880,300 Z`;   // 浪脊以下全部填色，形成水面
+            const wvCrest = wvLine(0), wvCrest2 = wvLine(WV_CREST2);
+            const WV = `<g mask="url(#wmask)">
+                  <g>
+                    <animateTransform attributeName="transform" type="translate" values="0,0; -880,0" dur="${WV_DUR}s" repeatCount="indefinite"/>
+                    <path d="${wvBand}" fill="url(#wband)"/>
+                    <use href="#wvCrestP" fill="none" stroke="url(#wcrest)" stroke-width="1.5" opacity="0.9"/>
+                    <use href="#wvCrestP2" fill="none" stroke="url(#wcrest)" stroke-width="1" opacity="0.42"/>
+                  </g>
+                </g>
+              `;
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="300" viewBox="0 0 880 300" role="img" aria-label="miaojiuqing">
               <defs>
                 <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#0c131d"/><stop offset="1" stop-color="#070b12"/></linearGradient>
@@ -115,6 +140,12 @@ jobs:
                 <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2ee6d6" stop-opacity="0.24"/><stop offset="1" stop-color="#2ee6d6" stop-opacity="0"/></radialGradient>
                 <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></radialGradient>
                 <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.95"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></linearGradient>
+                <linearGradient id="wband" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12212f" stop-opacity="0.55"/><stop offset="0.5" stop-color="#0c1520" stop-opacity="0.92"/><stop offset="1" stop-color="#0d1117" stop-opacity="1"/></linearGradient>
+                <linearGradient id="wcrest" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0"/><stop offset="0.18" stop-color="#e8b25a" stop-opacity="0.9"/><stop offset="0.5" stop-color="#8fc0b5" stop-opacity="0.95"/><stop offset="0.82" stop-color="#7fe4ff" stop-opacity="0.8"/><stop offset="1" stop-color="#7fe4ff" stop-opacity="0"/></linearGradient>
+                <linearGradient id="wm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.07" stop-color="#fff" stop-opacity="1"/><stop offset="0.93" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                <mask id="wmask"><rect x="0" y="0" width="880" height="300" fill="url(#wm)"/></mask>
+                <path id="wvCrestP" d="${wvCrest}"/>
+                <path id="wvCrestP2" d="${wvCrest2}"/>
                 <clipPath id="frame"><rect x="0" y="0" width="880" height="300"/></clipPath>
             ${D.join('\n')}
               </defs>
@@ -126,7 +157,7 @@ jobs:
                 <rect width="880" height="300" fill="url(#fadev)"/>
                 <ellipse cx="700" cy="86" rx="240" ry="140" fill="url(#glowTeal)"><animate attributeName="opacity" values="0.45;1;0.45" dur="7.5s" repeatCount="indefinite"/></ellipse>
                 <ellipse cx="150" cy="250" rx="240" ry="130" fill="url(#glowGold)"><animate attributeName="opacity" values="0.35;0.95;0.35" dur="9.5s" repeatCount="indefinite"/></ellipse>
-            ${P}        <text x="62" y="128" font-size="46" font-weight="700" fill="#eef4f8" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
+            ${P}${WV}        <text x="62" y="128" font-size="46" font-weight="700" fill="#eef4f8" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
                 <text x="228" y="118" font-size="16" fill="#e8b25a" font-family="${FONT}">\u2726</text>
                 <rect x="63" y="146" width="54" height="2" rx="1" fill="url(#goldLine)"><animate attributeName="width" values="20;58;20" dur="6s" repeatCount="indefinite"/></rect>
             ${B.join('\n')}
