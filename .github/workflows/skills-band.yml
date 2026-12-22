@@ -21,11 +21,12 @@ jobs:
             npm i --no-audit --no-fund --loglevel=error sharp@0.33.5 && break
             sleep 5
           done
-          node -e "console.log('sharp ok')"
+          node -e "console.log('sharp installed')"
 
       - name: prepare scripts
         run: |
-          cat > /tmp/band.js <<'JS'
+          mkdir -p scripts
+          cat > scripts/_band.js <<'JS'
           const fs = require('fs');
           const sharp = require('sharp');
           const SVG = 'assets/skills.svg';
@@ -74,7 +75,7 @@ jobs:
             console.log('done', full.length, 'png bytes,', svg.length, 'svg bytes');
           })().catch(e => { console.error('BAND-ERROR', e && e.message); process.exit(1); });
           JS
-          cat > /tmp/patch.js <<'PJS'
+          cat > scripts/_patch.js <<'PJS'
           const fs = require('fs');
           const p = 'scripts/hero-build.js';
           let s = fs.readFileSync(p, 'utf8');
@@ -89,19 +90,21 @@ jobs:
             console.log('hero-build patched');
           }
           PJS
-          node --check /tmp/band.js && node --check /tmp/patch.js && echo scripts-ok
+          node --check scripts/_band.js && node --check scripts/_patch.js && echo scripts-ok
 
       - name: run and commit
         run: |
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
-          node /tmp/band.js > /tmp/log.txt 2>&1 && ok=1 || ok=0
-          node /tmp/patch.js >> /tmp/log.txt 2>&1
+          node scripts/_band.js > /tmp/log.txt 2>&1 && ok=1 || ok=0
+          node scripts/_patch.js >> /tmp/log.txt 2>&1
           cat /tmp/log.txt
           git add assets/skills.svg scripts/skills-motion.js scripts/hero-build.js || true
           if [ "$ok" = "1" ]; then
+            rm -f band-log.txt
+            git rm -q --cached band-log.txt 2>/dev/null || true
             git diff --staged --quiet && exit 0
-            git commit -m 'feat: 技术栈图标带加入 MaaFramework + miaojiuqing 小字渐变'
+            git commit -m 'feat: 技术栈图标带加入 MaaFramework'
           else
             cp /tmp/log.txt band-log.txt
             git add band-log.txt
@@ -111,4 +114,5 @@ jobs:
             if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then break; fi
             sleep 5
           done
+          rm -f scripts/_band.js scripts/_patch.js
           [ "$ok" = "1" ]
