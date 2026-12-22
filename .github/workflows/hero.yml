@@ -1,8 +1,7 @@
 name: Build hero banner
 
-# 触发：改本文件、或改 scripts/hero-build.js、或改 scripts/lines.js（标语文案）、或换 assets/hero-src.png 都会重建
-# v9：标语八句拆到 scripts/lines.js，改文案不用再动构建脚本
-# v10：停留改为按句子宽度等比放大（越长停得越久），并加保底 2.5s
+# 触发：改本文件 / 改 scripts/hero-build.js（构建逻辑）/ 改 scripts/lines.js（标语文案）/
+# 换 assets/hero-src.png（横幅原图）都会重建 hero.svg。构建完 merge-wave.yml 会自动跟进合并波浪。
 on:
   workflow_dispatch:
   push:
@@ -29,36 +28,38 @@ jobs:
             sleep 6
           done
 
-      # 横幅生成：生成逻辑放在 scripts/hero-build.js，这里只传参数、跑脚本、提交产物
+      # 这里只给参数；构建逻辑和各参数含义见 scripts/hero-build.js 顶部的说明
       - name: build banner
         env:
-          HERO_TYPING: '1.25'                               # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
-          HERO_HOLD: '2.5'                                  # “平均宽”句子的停留（秒），长句按宽度等比变长
-          HERO_HOLD_MIN: '2.5'                              # 停留保底（秒）：再短的句子也不低于它
+          HERO_TYPING: '1.25'      # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
+          HERO_HOLD: '2.5'         # “平均宽”句子的停留（秒），长句按宽度等比变长
+          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于它
         run: |
-          # 推送包成带重试的函数，避开与其他 workflow 抢同一个 main 导致的 non-fast-forward
-          push_retry() {
-            for i in 1 2 3; do
-              if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then return 0; fi
-              sleep 5
-            done
-            return 1
-          }
-          git config user.name miaojiuqing
-          git config user.email miaojiuqing@users.noreply.github.com
           ls -l assets/hero-src.png
-          ok=0
-          : > /tmp/build.log
-          if node scripts/hero-build.js >> /tmp/build.log 2>&1; then ok=1; fi
-          cat /tmp/build.log
-          if [ "$ok" = "1" ]; then
-            git add assets/hero.svg
-            if git diff --staged --quiet; then echo 'no change'; exit 0; fi
-            git commit -m 'chore: rebuild hero banner'
+          if node scripts/hero-build.js > /tmp/build.log 2>&1; then
+            cat /tmp/build.log
           else
+            cat /tmp/build.log
             cp /tmp/build.log build-log.txt
-            git add build-log.txt
-            git commit -m 'chore: hero build log' || true
+            exit 1
           fi
-          push_retry
-          [ "$ok" = "1" ]
+
+      - name: commit hero.svg
+        uses: ./.github/actions/commit-push
+        with:
+          paths: assets/hero.svg
+          message: 'chore: rebuild hero banner'
+
+      # 构建失败时把日志顺手提交上来，直接在网页上就能看原因
+      - name: prepare build log
+        if: failure()
+        run: |
+          if [ ! -f build-log.txt ]; then printf '构建没产出日志，可能挂在装依赖那一步\n' > build-log.txt; fi
+
+      - name: commit build log on failure
+        if: failure()
+        uses: ./.github/actions/commit-push
+        with:
+          paths: build-log.txt
+          message: 'chore: hero build log'
+          strict: 'false'

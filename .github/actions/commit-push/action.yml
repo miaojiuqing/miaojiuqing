@@ -1,0 +1,60 @@
+name: Commit & push
+description: >-
+  把指定文件提交并推到 main。每次推送前先 --autostash rebase 再推，被别的 workflow
+  抢先时最多重试 3 次；没有实际改动就直接结束（不产生空提交）。
+  仓库里 6 个 workflow 原来各抄一份这段，现在集中到这里，改一处全都生效。
+
+inputs:
+  paths:
+    description: 要提交的文件，空格分隔（交给 git add）
+    required: true
+  message:
+    description: 提交信息
+    required: true
+  user:
+    description: 提交者名字
+    required: false
+    default: miaojiuqing
+  email:
+    description: 提交者邮箱
+    required: false
+    default: miaojiuqing@users.noreply.github.com
+  strict:
+    description: 'true = 三次都没推上去就让 job 失败；false = 只打印提示并成功退出（定时任务用这个，等下一轮再刷）'
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: commit & push
+      shell: bash
+      env:
+        PATHS: ${{ inputs.paths }}
+        MESSAGE: ${{ inputs.message }}
+        GIT_USER: ${{ inputs.user }}
+        GIT_EMAIL: ${{ inputs.email }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -euo pipefail
+        git config user.name  "$GIT_USER"
+        git config user.email "$GIT_EMAIL"
+        git add $PATHS
+        if git diff --staged --quiet; then
+          echo '没有改动，跳过提交'
+          exit 0
+        fi
+        git commit -m "$MESSAGE"
+        for i in 1 2 3; do
+          if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then
+            echo "已推送（第 $i 次尝试）"
+            exit 0
+          fi
+          sleep 5
+        done
+        if [ "$STRICT" = 'false' ]; then
+          echo '推送被抢先，本次跳过，等下一轮'
+          exit 0
+        fi
+        echo '推送失败：三次 rebase + push 都没成功'
+        exit 1

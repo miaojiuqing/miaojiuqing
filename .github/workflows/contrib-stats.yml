@@ -24,19 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Update README numbers
+      - name: update README numbers
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          node scripts/contrib-stats.js
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md
-          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
-          git commit -m 'chore: 刷新参与开发统计'
-          for i in 1 2 3; do
-            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            sleep 5
-          done
-          echo '推送被抢先，下次再刷'
-          exit 0
+        run: node scripts/contrib-stats.js
+
+      - name: commit
+        uses: ./.github/actions/commit-push
+        with:
+          paths: README.md
+          message: 'chore: 刷新参与开发统计'
+          user: 'github-actions[bot]'
+          email: '41898282+github-actions[bot]@users.noreply.github.com'
+          strict: 'false'

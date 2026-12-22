@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/stats.yml' # 只在本文件变更或手动/定时时跑，避免每次 push 都重刷造成抢推送
+      - '.github/workflows/stats.yml' # 只在本文件变更 / 手动 / 定时时跑，避免每次 push 都重刷造成抢推送
 
 permissions:
   contents: write
@@ -24,7 +24,7 @@ jobs:
 
       # options 就是 github-readme-stats 的参数串，可直接改：
       # theme=tokyonight 配色 / locale=cn 中文 / hide_border 去边框 / include_all_commits 统计全部提交 / hide=stars 隐藏星星行
-      - name: Generate stats card
+      - name: generate stats card
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: stats
@@ -33,7 +33,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       # langs_count=8 控制显示几种语言，layout=compact 紧凑版
-      - name: Generate top languages card
+      - name: generate top languages card
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: top-langs
@@ -41,17 +41,12 @@ jobs:
           path: profile/top-langs.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Commit cards
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add profile/stats.svg profile/top-langs.svg
-          git diff --staged --quiet && exit 0
-          git commit -m 'Update README cards'
-          # 推送前先 rebase；被别人抢先就直接安静退出，等下一次定时任务重刷，不让 workflow 报红
-          if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then
-            exit 0
-          fi
-          git rebase --abort 2>/dev/null || true
-          echo '推送被抢先，本次跳过提交'
-          exit 0
+      # 定时任务：被抢先就安静跳过，等下一轮，不让 workflow 报红
+      - name: commit cards
+        uses: ./.github/actions/commit-push
+        with:
+          paths: profile/stats.svg profile/top-langs.svg
+          message: 'Update README cards'
+          user: 'github-actions[bot]'
+          email: '41898282+github-actions[bot]@users.noreply.github.com'
+          strict: 'false'

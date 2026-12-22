@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Update total commit / star / fork
+      - name: update total commit / star / fork
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
@@ -31,13 +31,10 @@ jobs:
           if [ -z "$C" ]; then echo 'commit count unavailable, skip'; exit 0; fi
           # 只改徽章里 Commit-数字 / Star-数字 / Fork-数字 这三处，不动 README 其他内容
           sed -i -E "s|(Commit-)[0-9]+|\1$C|; s|(Star-)[0-9]+|\1$S|; s|(Fork-)[0-9]+|\1$F|" README.md
-          git config user.name miaojiuqing
-          git config user.email miaojiuqing@users.noreply.github.com
-          git add README.md
-          git diff --staged --quiet && exit 0
-          git commit -m 'chore: refresh github totals'
-          for i in 1 2 3; do
-            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            sleep 5
-          done
-          exit 1
+
+      - name: commit badges
+        uses: ./.github/actions/commit-push
+        with:
+          paths: README.md
+          message: 'chore: refresh github totals'
+          strict: 'false'

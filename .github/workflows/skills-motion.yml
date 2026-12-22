@@ -14,22 +14,21 @@ jobs:
   tune:
     runs-on: ubuntu-latest
     env:
-      SCROLL_DUR: '39' # 技术栈图标带滚一圈的秒数：39 是当前值（12 枚 / 888px），调小更快 / 调大更慢
+      SCROLL_DUR: '39' # 图标带滚一圈的秒数（12 枚 / 888px）：调小更快、调大更慢
     steps:
       - uses: actions/checkout@v5
 
-      - name: Reset scroll to continuous
+      - name: reset scroll
         run: node scripts/skills-motion.js
 
-      - name: Commit
+      # 内容变了就得破缓存，否则页面还按旧速度滚
+      - name: bump ?v if changed
         run: |
-          git config user.name miaojiuqing
-          git config user.email miaojiuqing@users.noreply.github.com
-          git add assets/skills.svg
-          git diff --staged --quiet && exit 0
-          git commit -m 'chore: 调整技术栈滚动速度'
-          for i in 1 2 3; do
-            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
-            sleep 5
-          done
-          exit 1
+          if git diff --quiet -- assets/skills.svg; then echo 'skills.svg 未变，?v 不动'; exit 0; fi
+          node scripts/bump-asset-version.js skills.svg
+
+      - name: commit
+        uses: ./.github/actions/commit-push
+        with:
+          paths: assets/skills.svg README.md
+          message: 'chore: 调整技术栈滚动速度'
