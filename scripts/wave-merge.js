@@ -9,7 +9,8 @@
  * 四处必须守住的边界（改错就会露出拼接线）：
  *   1. 横幅本体仍然被 clipPath#frame 裁在 300px 内 —— 否则左下角那团暖光会漏进
  *      波浪区，在 y=300 处形成一块发亮的矩形；
- *   2. 页面底色 #0d1117 的垫底矩形放在 clip 组之外，铺满 880x354；
+ *   2. 垫底矩形放在 clip 组之外，铺满 880x354，填 wvbase 渐变（波浪区的色调），
+ *      它在 y=300 处必须是纯 #0d1117，接缝才不可见；
  *   3. 横幅最后 60px 加一层到 #0d1117 的收口渐变，把亮到边上的暖光压下去，
  *      否则接缝处会有一条发亮的横带；
  *   4. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.34 平滑升起。
@@ -23,6 +24,15 @@ const BASE = 300;         // 横幅本体高度
 const WV_H = 54;          // 波浪区高度，与 wave.svg 画布一致
 const PAGE = '#0d1117';   // GitHub 深色页面底色
 const CAP_H = 60;         // 横幅底部收口渐变高度
+// 波浪区底色：从横幅底边（必须是纯 #0d1117，接缝才不可见）向下渗一点横幅的色调，
+// 到画布底部再收回 #0d1117 —— 于是画布在哪结束看不出来，波浪像浮在同一片空间里
+const TINT = process.env.WV_TINT || '#101f2b';   // 渗色峰值
+const TINT_AT = process.env.WV_TINT_AT || '0.30'; // 峰值位置（0=横幅底边，1=画布底边）
+const WAVE_BASE_GRAD =
+  `<linearGradient id="wvbase" gradientUnits="userSpaceOnUse" x1="0" y1="${BASE}" x2="0" y2="${BASE + WV_H}">` +
+  `<stop offset="0" stop-color="${PAGE}"/>` +
+  `<stop offset="${TINT_AT}" stop-color="${TINT}"/>` +
+  `<stop offset="1" stop-color="${PAGE}"/></linearGradient>`;
 
 let hero = fs.readFileSync(HERO, 'utf8');
 if (hero.includes('data-wv')) {
@@ -51,10 +61,11 @@ hero = hero.replace(
   `width="880" height="${H}" viewBox="0 0 880 ${H}" ${MARK}`
 );
 
-// 2. 页面底色垫在最底层；放在 clip 组之前，所以不会被 300px 的裁切影响
+// 2. 垫底矩形 + 波浪区色调渐变；放在 clip 组之前，所以不会被 300px 的裁切影响
+hero = hero.replace('</defs>', WAVE_BASE_GRAD + '</defs>');
 hero = hero.replace(
   '<g clip-path="url(#frame)">',
-  `<rect width="880" height="${H}" fill="${PAGE}"/>\n  <g clip-path="url(#frame)">`
+  `<rect width="880" height="${H}" fill="url(#wvbase)"/>\n  <g clip-path="url(#frame)">`
 );
 
 // 3. 横幅底部补一层「收口」渐变：左下角那团暖光会一直亮到 y=300，
