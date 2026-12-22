@@ -100,6 +100,6 @@ ${B.join('\n')}
     </g>
   </svg>
   `;
-  fs.writeFileSync('hero.svg', svg);
+  fs.writeFileSync('assets/hero.svg', svg);
   console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length);
 })().catch(e => { console.error(e); process.exit(1); });
