@@ -93,9 +93,9 @@
 
 <br/>
 
-- [**AUTO-MAS**](https://github.com/AUTO-MAS-Project/AUTO-MAS) <sub>模拟器管理 · 5 PR</sub><br/>模拟器冷启动兜底、adb 断连自动重连、异常日志可读化，另补了定时开关机文档
-- [**MaaYYs**](https://github.com/TanyaShue/MaaYYs) <sub>阴阳师 · 仓库协作者 · 16 PR · 个人 fork 维护 Android 发布</sub><br/>自动斗技全流程与晋升 / 结算界面处理、下载弹窗拒绝、阴界之门节点超时修复
-- [**MAA_Punish**](https://github.com/overflow65537/MAA_Punish) <sub>战双帕弥什 · 13 PR</sub><br/>通行证领取流程、涂装未下载弹窗识别、幻痛囚笼卡结算、CI 自动补全
+- [**AUTO-MAS**](https://github.com/AUTO-MAS-Project/AUTO-MAS) <sub>模拟器管理 · 4 PR</sub><br/>模拟器就绪判断改用实例状态兜底、adb 断连自动重连、执行失败与超时给出可查原因，另补了定时开关机文档
+- [**MaaYYs**](https://github.com/TanyaShue/MaaYYs) <sub>阴阳师 · 仓库协作者 · 13 PR · 个人 fork 维护 Android 发布</sub><br/>自动斗技全流程与晋升 / 结算界面处理、下载弹窗拒绝
+- [**MAA_Punish**](https://github.com/overflow65537/MAA_Punish) <sub>战双帕弥什 · 9 PR</sub><br/>通行证领取流程、涂装未下载弹窗识别、CI 自动补全
 
 <p><sub>另有 MXU、MFW-PyQt6、auto-mas-plugin-game-mumu 等仓库的零散修复 · 他人仓库累计约 200 次提交</sub></p>
 
