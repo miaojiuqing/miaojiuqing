@@ -9,7 +9,7 @@
 
 <br/>
 
-<img src="./assets/projects/slimeim.png" align="right" width="108" />
+<img src="./assets/projects/slimeim.png" align="right" width="108"  alt="SLIMEIM_Maa" />
 
 《魔王与龙的建国谭》自动化小助手，同样基于 MAA 黑盒测试框架，负责日常循环与活动刷取。
 
@@ -18,9 +18,9 @@
 - **获取**：Mirror酱加速下载，或群内直接取
 
 <p>
-  <img src="https://img.shields.io/github/stars/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
-  <img src="https://img.shields.io/github/forks/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/stars/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" alt="Star" />
+  <img src="https://img.shields.io/github/forks/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" alt="Fork" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/SLIMEIM_Maa?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" alt="Release" />
 </p>
 
 <p>
@@ -37,7 +37,7 @@
 
 <br/>
 
-<img src="./assets/projects/maa-bbb.png" align="right" width="108" />
+<img src="./assets/projects/maa-bbb.png" align="right" width="108"  alt="Maa_bbb" />
 
 基于 MAA 黑盒测试框架制作的《崩坏三》自动化小助手，覆盖日常任务、周常、往世乐土、超弦空间与自动战斗等场景。
 
@@ -46,9 +46,9 @@
 - **获取**：Mirror酱加速下载，或群内直接取
 
 <p>
-  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_bbb?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
-  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_bbb?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_bbb?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_bbb?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" alt="Star" />
+  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_bbb?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" alt="Fork" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_bbb?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" alt="Release" />
 </p>
 
 <p>
@@ -65,7 +65,7 @@
 
 <br/>
 
-<img src="./assets/projects/maa-kes.png" align="right" width="108" />
+<img src="./assets/projects/maa-kes.png" align="right" width="108"  alt="Maa_Kes" />
 
 基于 MaaFramework 开发的《卡厄思梦境》自动化小助手，持续跟进版本与新关卡，界面与流程持续重构中。
 
@@ -74,9 +74,9 @@
 - **状态**：界面与流程持续重构
 
 <p>
-  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_Kes?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" />
-  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_Kes?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" />
-  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_Kes?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" />
+  <img src="https://img.shields.io/github/stars/miaojiuqing/Maa_Kes?style=flat-square&label=Star&color=ffd66b&labelColor=1a2030&v=2" alt="Star" />
+  <img src="https://img.shields.io/github/forks/miaojiuqing/Maa_Kes?style=flat-square&label=Fork&color=7bd1ff&labelColor=1a2030&v=2" alt="Fork" />
+  <img src="https://img.shields.io/github/v/release/miaojiuqing/Maa_Kes?style=flat-square&label=Release&color=9b8cff&labelColor=1a2030&v=2" alt="Release" />
 </p>
 
 <p>
