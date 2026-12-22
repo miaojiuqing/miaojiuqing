@@ -44,10 +44,10 @@ jobs:
           /* ── 可调参数一览 ──
              T / TY               一轮总时长、单句打字时长（来自上面的 env）
              L                    标语文本与颜色，想加句就在这里加，T 记得跟着调
-             CROP                 从原图裁哪块（左边 2300x784，右边多余部分直接丢掉）
-             ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 18KB，加大会更清也更肥）
+             CROP                 从原图裁哪块（左边 2300x957 = 原图完整高度，桌面不被切断）
+             ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 26KB，加大会更清也更肥）
              FS / X0 / Y0         标语字号 / 左边距 / 基线
-             fadev                底部漸变：末尾两站必顶在 #0d1117 不透明，横幅底边才能和页面融成一片
+             fadev                只留顶部暗角；底部渐变交给 hero-blend.js 的水色层
              名字、金色短横、两团光晕的坐标在下方 <text> / <rect> / <ellipse> 里直接改 */
           const fs = require('fs');
           const sharp = require('sharp');
@@ -56,8 +56,8 @@ jobs:
           const T = +(process.env.HERO_TOTAL || 28);       // 一轮总时长（秒）
           const TY = +(process.env.HERO_TYPING || 1.25);   // 单句打字时长（秒）
           const FS = 21, X0 = 62, Y0 = 198;                // 标语字号 / 左边距 / 基线
-          const CROP = { left: 0, top: 0, width: 2300, height: 784 }; // 裁切区：保留聪音与桌面，去掉右侧多余背景
-          const ART_W = 1100, ART_H = 375, ART_Q = 72;     // 内嵌图尺寸（画布 880x300 的 1.25 倍）与 webp 质量
+          const CROP = { left: 0, top: 0, width: 2300, height: 957 }; // 裁切区：整张原图高度，底部桌面/时钟完整
+          const ART_W = 1100, ART_H = 458, ART_Q = 72;     // 内嵌图尺寸（画布 880x366 的 1.25 倍）与 webp 质量
           const L = [
             ["Hello, I'm miaojiuqing \u{1F44B}", '#e8b25a'],
             ['\u4f60\u597d \u6211\u662f\u6dfc\u6e05 \u2728', '#8fc0b5'],
@@ -108,23 +108,23 @@ jobs:
               const du = 9 + (i % 5) * 2, b = (i * 0.7).toFixed(1);
               P += `    <circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0"><animate attributeName="cy" values="${y};${y - 34};${y}" dur="${du}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="${du}s" begin="${b}s" repeatCount="indefinite"/></circle>\n`;
             }
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="300" viewBox="0 0 880 300" role="img" aria-label="miaojiuqing">
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="366" viewBox="0 0 880 366" role="img" aria-label="miaojiuqing">
               <defs>
                 <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#0c131d"/><stop offset="1" stop-color="#070b12"/></linearGradient>
                 <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1622" stop-opacity="0.97"/><stop offset="0.40" stop-color="#0b1622" stop-opacity="0.93"/><stop offset="0.60" stop-color="#0b1622" stop-opacity="0.62"/><stop offset="0.76" stop-color="#0b1622" stop-opacity="0.22"/><stop offset="1" stop-color="#0b1622" stop-opacity="0"/></linearGradient>
-                <linearGradient id="fadev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080d15" stop-opacity="0.42"/><stop offset="0.24" stop-color="#080d15" stop-opacity="0"/><stop offset="0.60" stop-color="#0d1117" stop-opacity="0"/><stop offset="0.82" stop-color="#0d1117" stop-opacity="0.72"/><stop offset="1" stop-color="#0d1117" stop-opacity="1"/></linearGradient>
+                <linearGradient id="fadev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080d15" stop-opacity="0.42"/><stop offset="0.24" stop-color="#080d15" stop-opacity="0"/><stop offset="0.60" stop-color="#0d1117" stop-opacity="0"/><stop offset="0.82" stop-color="#0d1117" stop-opacity="0.55"/><stop offset="1" stop-color="#0d1117" stop-opacity="0.9"/></linearGradient>
                 <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2ee6d6" stop-opacity="0.24"/><stop offset="1" stop-color="#2ee6d6" stop-opacity="0"/></radialGradient>
                 <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></radialGradient>
                 <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.95"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></linearGradient>
-                <clipPath id="frame"><rect x="0" y="0" width="880" height="300"/></clipPath>
+                <clipPath id="frame"><rect x="0" y="0" width="880" height="366"/></clipPath>
             ${D.join('\n')}
               </defs>
               <g clip-path="url(#frame)">
-                <rect width="880" height="300" fill="url(#bg)"/>
-                <image x="0" y="0" width="880" height="300" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/webp;base64,${b64}"/>
-                <rect width="880" height="300" fill="#080d15" opacity="0.16"/>
-                <rect width="880" height="300" fill="url(#fade)"/>
-                <rect width="880" height="300" fill="url(#fadev)"/>
+                <rect width="880" height="366" fill="url(#bg)"/>
+                <image x="0" y="0" width="880" height="366" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/webp;base64,${b64}"/>
+                <rect width="880" height="366" fill="#080d15" opacity="0.16"/>
+                <rect width="880" height="366" fill="url(#fade)"/>
+                <rect width="880" height="366" fill="url(#fadev)"/>
                 <ellipse cx="700" cy="86" rx="240" ry="140" fill="url(#glowTeal)"><animate attributeName="opacity" values="0.45;1;0.45" dur="7.5s" repeatCount="indefinite"/></ellipse>
                 <ellipse cx="150" cy="250" rx="240" ry="130" fill="url(#glowGold)"><animate attributeName="opacity" values="0.35;0.95;0.35" dur="9.5s" repeatCount="indefinite"/></ellipse>
             ${P}        <text x="62" y="128" font-size="46" font-weight="700" fill="#eef4f8" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
