@@ -1,4 +1,8 @@
 /* ── 可调参数一览 ──
+   ─ 原图 ─
+    assets/hero-src.png  2560x957 原图，已入库；换横幅只换这个文件（推上来自动重建）
+                         脚本里 SRC = process.env.HERO_SRC || 'assets/hero-src.png'
+
    ─ 时间 ─
    TY                   “平均句”从碎字解码到整句的耗时，hero.yml 的 env：HERO_TYPING=1.25
                         单句实际打字时长 = TY × 该句宽度 / 平均宽度（字多打得久、字少打得快）
@@ -64,7 +68,8 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 const POOL = '=L#8;r@_70nN?%$*+~^|/[]{}!xXzZqQ';
 function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 (async () => {
-  const buf = fs.readFileSync('src.png');
+  // 原图已入库：assets/hero-src.png（env HERO_SRC 可临时指到另一个文件）
+  const buf = fs.readFileSync(SRC || 'assets/hero-src.png');
   const art = await sharp(buf).extract(CROP).resize(ART_W, ART_H).webp({ quality: ART_Q }).toBuffer();
   const b64 = art.toString('base64');
   // ── 时间表 ──

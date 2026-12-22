@@ -1,14 +1,15 @@
 name: Build hero banner
 
-# 触发：改本文件、或改 scripts/hero-build.js 都会重建
-# v7：每句 = 打字（按长度变）+ 固定停留 0.9s + 逐字回删（按字数变）+ 固定空档 0.8s；
-#     一圈总时长由这四段累加得出（当前 8 句 ≈ 27.8s），不再手填
+# 触发：改本文件、或改 scripts/hero-build.js、或换 assets/hero-src.png 都会重建
+# v8：原图已入库（assets/hero-src.png，2560x957），不再从 CDN 拉图，构建不再依赖外网图片
+#     每句 = 打字（按长度变）+ 固定停留 0.9s + 逐字回删（按字数变）+ 固定空档 0.8s
 on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/hero.yml'
       - 'scripts/hero-build.js'
+      - 'assets/hero-src.png'
 
 permissions:
   contents: write
@@ -27,10 +28,9 @@ jobs:
             sleep 6
           done
 
-      # 横幅生成：生成逻辑放在 scripts/hero-build.js，这里只传参数、拉原图、提交产物
+      # 横幅生成：生成逻辑放在 scripts/hero-build.js，这里只传参数、跑脚本、提交产物
       - name: build banner
         env:
-          HERO_SRC: https://aka.doubaocdn.com/s/nvxMt5f6dV # 立绘原图（2560x957），换图只改这一行
           HERO_TYPING: '1.25'                               # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
         run: |
           # 推送包成带重试的函数，避开与其他 workflow 抢同一个 main 导致的 non-fast-forward
@@ -43,18 +43,11 @@ jobs:
           }
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
-          # 先用 curl 把原图拉下来（node fetch 在 runner 上容易被拦/跳转失败）
+          ls -l assets/hero-src.png
           ok=0
           : > /tmp/build.log
-          rm -f src.png
-          for i in 1 2 3; do
-            curl -sSL -A 'Mozilla/5.0' --max-time 90 -o src.png "$HERO_SRC" 2>>/tmp/build.log && [ -s src.png ] && break
-            echo "download attempt $i failed" >> /tmp/build.log
-            sleep 5
-          done
-          if [ -s src.png ] && node scripts/hero-build.js >> /tmp/build.log 2>&1; then ok=1; fi
+          if node scripts/hero-build.js >> /tmp/build.log 2>&1; then ok=1; fi
           cat /tmp/build.log
-          rm -f src.png
           if [ "$ok" = "1" ]; then
             git add assets/hero.svg
             if git diff --staged --quiet; then echo 'no change'; exit 0; fi
