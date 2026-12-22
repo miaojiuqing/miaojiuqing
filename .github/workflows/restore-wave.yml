@@ -1,0 +1,34 @@
+name: restore wave
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/restore-wave.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: restore files from 62f77f1
+        run: |
+          set -e
+          SHA=62f77f1da7c863d70a1f7db44d7b1e011836f5d0
+          git checkout $SHA -- assets/hero.svg assets/wave.svg .github/workflows/hero.yml
+          ls -l assets/hero.svg assets/wave.svg
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add -A
+          if git diff --staged --quiet; then echo 'nothing to do'; exit 0; fi
+          git commit -m 'revert(hero): 波浪回到独立文件版（b037c3e），横幅恢复无波浪'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
