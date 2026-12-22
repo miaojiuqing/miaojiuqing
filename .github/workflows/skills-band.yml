@@ -1,0 +1,93 @@
+name: Skills band add maafw (one-shot)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/skills-band.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: install sharp
+        run: |
+          for i in 1 2 3; do
+            npm i --no-audit --no-fund --loglevel=error sharp@0.33.5 && break
+            sleep 6
+          done
+
+      - name: build band
+        run: |
+          cat > /tmp/band.js <<'JS'
+          const fs = require('fs');
+          const sharp = require('sharp');
+          const SVG = 'assets/skills.svg';
+          const LOGO = 'https://cdn.jsdelivr.net/gh/MaaAssistantArknights/design@main/v1/icons/maa-logo_512x512.png';
+          const HALF = 1036, PITCH = 148, NEWHALF = HALF + PITCH;
+          (async () => {
+            let svg = fs.readFileSync(SVG, 'utf8');
+            if (svg.includes('data-band="8"')) { console.log('already 8 icons'); return; }
+            const m = svg.match(/base64,([A-Za-z0-9+/=]+)/);
+            if (!m) throw new Error('no base64 band');
+            const band = Buffer.from(m[1], 'base64');
+            const meta = await sharp(band).metadata();
+            if (meta.height !== 96 || meta.width !== HALF * 2) throw new Error('band ' + meta.width + 'x' + meta.height);
+            const res = await fetch(LOGO);
+            if (!res.ok) throw new Error('logo ' + res.status);
+            const logo = Buffer.from(await res.arrayBuffer()).toString('base64');
+            const tileSvg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="96"><defs><clipPath id="c"><rect width="96" height="96" rx="22"/></clipPath></defs><rect width="96" height="96" rx="22" fill="#242938"/><g clip-path="url(#c)"><image x="-14" y="-14" width="124" height="124" xlink:href="data:image/png;base64,' + logo + '"/></g></svg>';
+            const tile = await sharp(Buffer.from(tileSvg)).png().toBuffer();
+            const half = await sharp(band).extract({ left: 0, top: 0, width: HALF, height: 96 }).png().toBuffer();
+            const newHalf = await sharp({ create: { width: NEWHALF, height: 96, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+              .composite([{ input: half, left: 0, top: 0 }, { input: tile, left: HALF, top: 0 }]).png().toBuffer();
+            const full = await sharp({ create: { width: NEWHALF * 2, height: 96, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+              .composite([{ input: newHalf, left: 0, top: 0 }, { input: newHalf, left: NEWHALF, top: 0 }]).png({ compressionLevel: 9 }).toBuffer();
+            svg = svg.replace(m[1], full.toString('base64'))
+              .replace('<image y="15" width="1036" height="48"', '<image y="15" width="' + NEWHALF + '" height="48"')
+              .replace(/values="0; -518"/, 'values="0; -' + (NEWHALF / 2) + '"')
+              .replace('<svg ', '<svg data-band="8" ');
+            fs.writeFileSync(SVG, svg);
+            let mo = fs.readFileSync('scripts/skills-motion.js', 'utf8');
+            mo = mo.replace('const OFFSET = 518;', 'const OFFSET = ' + (NEWHALF / 2) + ';');
+            fs.writeFileSync('scripts/skills-motion.js', mo);
+            console.log('ok', full.length, 'png bytes');
+          })();
+          JS
+          node /tmp/band.js
+
+      - name: patch hero-build
+        run: |
+          cat > /tmp/patch.js <<'PJS'
+          const fs = require('fs');
+          const p = 'scripts/hero-build.js';
+          let s = fs.readFileSync(p, 'utf8');
+          if (!s.includes('tagGrad')) {
+            const grad = '      <linearGradient id="tagGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe4ff"/><stop offset="0.55" stop-color="#79c4ff"/><stop offset="1" stop-color="#6f8dff"/></linearGradient>\n';
+            const anchor = s.match(/<linearGradient id="nameGrad"[^\n]*<\/linearGradient>\n/);
+            if (!anchor) throw new Error('no nameGrad line');
+            s = s.replace(anchor[0], anchor[0] + grad);
+            s = s.replace('<text x="64" y="148" font-size="13" fill="#7fe4ff"', '<text x="64" y="148" font-size="13" fill="url(#tagGrad)"');
+            fs.writeFileSync(p, s);
+            console.log('hero-build patched');
+          } else { console.log('hero-build already patched'); }
+          PJS
+          node /tmp/patch.js
+
+      - name: commit
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add assets/skills.svg scripts/skills-motion.js scripts/hero-build.js
+          git diff --staged --quiet && exit 0
+          git commit -m 'feat: 技术栈加 MaaFramework 图标 + miaojiuqing 小字渐变'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
