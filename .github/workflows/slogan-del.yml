@@ -1,0 +1,80 @@
+name: Slogan delete effect (one-shot)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/slogan-del.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: patch hero-build
+        run: |
+          cat > scripts/_patch.js <<'JS'
+          const fs = require('fs');
+          const p = 'scripts/hero-build.js';
+          let s = fs.readFileSync(p, 'utf8');
+          if (s.includes('DEL_STEP')) { console.log('already patched'); process.exit(0); }
+
+          const rep = (a, b, tag) => {
+            if (!s.includes(a)) throw new Error('anchor not found: ' + tag);
+            s = s.replace(a, b);
+          };
+
+          rep('const LEAD = 0.25, CHURN = 0.15;',
+          `const LEAD = 0.25, CHURN = 0.15;
+          const DEL_STEP = 0.055;  // 逐字删除间隔（秒）：每删掉一个字隔这么久，越小删得越快
+          const DEL_MAX = 0.95;    // 一句整体删完的时间上限，字多的句子按比例压缩
+          const TAIL = 0.15;       // 全删完到下一句之间的空档`, 'consts');
+
+          rep("    let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];",
+          `    // 逐字回删：从最后一个字开始往回删，删空后停 TAIL 秒再进下一句
+              let step = Math.min(DEL_STEP, DEL_MAX / Math.max(1, n - 1));
+              let tDel = t0 + slot - TAIL - step * (n - 1);          // 第一个（最后那个字）消失的时刻
+              if (tDel < t0 + TY * 1.06) {                            // 句子太长 / 打字太慢时兜底压缩
+                tDel = t0 + TY * 1.06;
+                step = Math.max(0.01, (t0 + slot - TAIL - tDel) / Math.max(1, n - 1));
+              }
+              let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];`, 'decl');
+
+          rep('      tsp += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1" keyTimes="0;${+(sec / T).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></tspan>`;',
+          `      const hsec = tDel + step * (n - j);                 // 这个字被删掉的时刻（最后一个字最先走）
+                tsp += \`<tspan opacity="0">\${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;\${+(sec / T).toFixed(5)};\${+(hsec / T).toFixed(5)}" dur="\${T}s" repeatCount="indefinite"/></tspan>\`;`, 'tspan');
+
+          rep('    kt.push(kh, 1); xv.push(X0 + e[n], X0 + e[n]);',
+          `    // 光标跟着删除往回退：每删掉一个字，就退回那个字的左边
+              for (let j = n; j >= 1; j--) { kt.push(+((tDel + step * (n - j)) / T).toFixed(5)); xv.push(+(X0 + e[j - 1]).toFixed(2)); }
+              kt.push(kh, 1); xv.push(X0, X0);`, 'caret');
+
+          rep('   CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体',
+          `   CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
+             DEL_STEP / DEL_MAX   整句停留后逐字回删：每字间隔 0.055s，一句最多删 0.95s（字多按比例压）
+             TAIL                 删空后停多久再切下一句，0.15s；光标会跟着删除一起往回退`, 'doc');
+
+          fs.writeFileSync(p, s);
+          console.log('patched', s.length);
+          JS
+          node --check scripts/_patch.js
+          node scripts/_patch.js
+          node --check scripts/hero-build.js
+          rm -f scripts/_patch.js
+
+      - name: commit
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add scripts/hero-build.js
+          git diff --staged --quiet && exit 0
+          git commit -m 'feat(hero): 标语整句停留后逐字回删，光标跟着退回'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
