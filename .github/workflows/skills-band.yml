@@ -19,17 +19,21 @@ jobs:
         run: |
           for i in 1 2 3; do
             npm i --no-audit --no-fund --loglevel=error sharp@0.33.5 && break
-            sleep 6
+            sleep 5
           done
+          node -e "console.log('sharp ok')"
 
-      - name: build band
+      - name: prepare scripts
         run: |
           cat > /tmp/band.js <<'JS'
           const fs = require('fs');
           const sharp = require('sharp');
           const SVG = 'assets/skills.svg';
-          const LOGO = 'https://cdn.jsdelivr.net/gh/MaaAssistantArknights/design@main/v1/icons/maa-logo_512x512.png';
           const HALF = 1036, PITCH = 148, NEWHALF = HALF + PITCH;
+          const SRC = [
+            'https://cdn.jsdelivr.net/gh/MaaAssistantArknights/design@main/v1/icons/maa-logo_512x512.png',
+            'https://raw.githubusercontent.com/MaaAssistantArknights/design/main/v1/icons/maa-logo_512x512.png',
+          ];
           (async () => {
             let svg = fs.readFileSync(SVG, 'utf8');
             if (svg.includes('data-band="8"')) { console.log('already 8 icons'); return; }
@@ -37,12 +41,23 @@ jobs:
             if (!m) throw new Error('no base64 band');
             const band = Buffer.from(m[1], 'base64');
             const meta = await sharp(band).metadata();
-            if (meta.height !== 96 || meta.width !== HALF * 2) throw new Error('band ' + meta.width + 'x' + meta.height);
-            const res = await fetch(LOGO);
-            if (!res.ok) throw new Error('logo ' + res.status);
-            const logo = Buffer.from(await res.arrayBuffer()).toString('base64');
+            console.log('band', meta.width, 'x', meta.height);
+            if (meta.height !== 96 || meta.width !== HALF * 2) throw new Error('unexpected band size');
+            let logoBuf = null;
+            for (const u of SRC) {
+              try {
+                const r = await fetch(u);
+                console.log('fetch', r.status, u);
+                if (r.ok) { logoBuf = Buffer.from(await r.arrayBuffer()); break; }
+              } catch (e) { console.log('fetch err', e.message); }
+            }
+            if (!logoBuf) throw new Error('logo fetch failed');
+            const lm = await sharp(logoBuf).metadata();
+            console.log('logo', lm.width, 'x', lm.height, lm.format);
+            const logo = logoBuf.toString('base64');
             const tileSvg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="96"><defs><clipPath id="c"><rect width="96" height="96" rx="22"/></clipPath></defs><rect width="96" height="96" rx="22" fill="#242938"/><g clip-path="url(#c)"><image x="-14" y="-14" width="124" height="124" xlink:href="data:image/png;base64,' + logo + '"/></g></svg>';
             const tile = await sharp(Buffer.from(tileSvg)).png().toBuffer();
+            console.log('tile', tile.length);
             const half = await sharp(band).extract({ left: 0, top: 0, width: HALF, height: 96 }).png().toBuffer();
             const newHalf = await sharp({ create: { width: NEWHALF, height: 96, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
               .composite([{ input: half, left: 0, top: 0 }, { input: tile, left: HALF, top: 0 }]).png().toBuffer();
@@ -56,18 +71,15 @@ jobs:
             let mo = fs.readFileSync('scripts/skills-motion.js', 'utf8');
             mo = mo.replace('const OFFSET = 518;', 'const OFFSET = ' + (NEWHALF / 2) + ';');
             fs.writeFileSync('scripts/skills-motion.js', mo);
-            console.log('ok', full.length, 'png bytes');
-          })();
+            console.log('done', full.length, 'png bytes,', svg.length, 'svg bytes');
+          })().catch(e => { console.error('BAND-ERROR', e && e.message); process.exit(1); });
           JS
-          node /tmp/band.js
-
-      - name: patch hero-build
-        run: |
           cat > /tmp/patch.js <<'PJS'
           const fs = require('fs');
           const p = 'scripts/hero-build.js';
           let s = fs.readFileSync(p, 'utf8');
-          if (!s.includes('tagGrad')) {
+          if (s.includes('tagGrad')) { console.log('hero-build already patched'); }
+          else {
             const grad = '      <linearGradient id="tagGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe4ff"/><stop offset="0.55" stop-color="#79c4ff"/><stop offset="1" stop-color="#6f8dff"/></linearGradient>\n';
             const anchor = s.match(/<linearGradient id="nameGrad"[^\n]*<\/linearGradient>\n/);
             if (!anchor) throw new Error('no nameGrad line');
@@ -75,19 +87,28 @@ jobs:
             s = s.replace('<text x="64" y="148" font-size="13" fill="#7fe4ff"', '<text x="64" y="148" font-size="13" fill="url(#tagGrad)"');
             fs.writeFileSync(p, s);
             console.log('hero-build patched');
-          } else { console.log('hero-build already patched'); }
+          }
           PJS
-          node /tmp/patch.js
+          node --check /tmp/band.js && node --check /tmp/patch.js && echo scripts-ok
 
-      - name: commit
+      - name: run and commit
         run: |
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
-          git add assets/skills.svg scripts/skills-motion.js scripts/hero-build.js
-          git diff --staged --quiet && exit 0
-          git commit -m 'feat: 技术栈加 MaaFramework 图标 + miaojiuqing 小字渐变'
+          node /tmp/band.js > /tmp/log.txt 2>&1 && ok=1 || ok=0
+          node /tmp/patch.js >> /tmp/log.txt 2>&1
+          cat /tmp/log.txt
+          git add assets/skills.svg scripts/skills-motion.js scripts/hero-build.js || true
+          if [ "$ok" = "1" ]; then
+            git diff --staged --quiet && exit 0
+            git commit -m 'feat: 技术栈图标带加入 MaaFramework + miaojiuqing 小字渐变'
+          else
+            cp /tmp/log.txt band-log.txt
+            git add band-log.txt
+            git commit -m 'chore: band build log'
+          fi
           for i in 1 2 3; do
-            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then break; fi
             sleep 5
           done
-          exit 1
+          [ "$ok" = "1" ]
