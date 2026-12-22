@@ -1,0 +1,29 @@
+name: Bump skills version (one-shot)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/readme-skills-v.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: bump
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          sed -i 's|assets/skills\.svg?v=2|assets/skills.svg?v=3|' README.md
+          git add README.md
+          git diff --staged --quiet && exit 0
+          git commit -m 'chore: 技术栈图 ?v=3 绕缓存'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
