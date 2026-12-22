@@ -1,0 +1,54 @@
+name: Readme alt + lint config (one-shot)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/readme-alt.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: prep
+        run: |
+          cat > /tmp/alt.js <<'JS'
+          const fs = require('fs');
+          fs.writeFileSync('.markdownlint.json', JSON.stringify({ MD013: false, MD033: false, MD041: false }, null, 2) + '\n');
+          let s = fs.readFileSync('README.md', 'utf8');
+          let n = 0;
+          for (const k of ['Star', 'Fork', 'Release']) {
+            const re = new RegExp('<img src="https://img\\.shields\\.io/github/[^"]*label=' + k + '[^"]*" />', 'g');
+            s = s.replace(re, m => {
+              if (m.includes('alt=')) return m;
+              n++;
+              return m.slice(0, -2).trimEnd() + ' alt="' + k + '" />';
+            });
+          }
+          for (const [f, name] of [['slimeim', 'SLIMEIM_Maa'], ['maa-bbb', 'Maa_bbb'], ['maa-kes', 'Maa_Kes']]) {
+            const old = '<img src="./assets/projects/' + f + '.png" align="right" width="108" />';
+            if (s.includes(old)) { s = s.split(old).join(old.slice(0, -2) + ' alt="' + name + '" />'); n++; }
+          }
+          fs.writeFileSync('README.md', s);
+          console.log('alt added:', n);
+          JS
+          node /tmp/alt.js
+          git diff --stat
+
+      - name: commit
+        run: |
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add README.md .markdownlint.json
+          git diff --staged --quiet && exit 0
+          git commit -m 'chore(readme): 补图片 alt，加 markdownlint 配置（关闭 MD013/MD033/MD041）'
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
