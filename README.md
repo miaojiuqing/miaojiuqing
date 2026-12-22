@@ -106,7 +106,7 @@
 <h2 align="center">技术栈</h2>
 
 <p align="center">
-  <img src="./assets/skills.svg?v=3" alt="技术栈" />
+  <img src="./assets/skills.svg?v=4" alt="技术栈" />
 </p>
 
 <h2 align="center">GitHub 数据</h2>
