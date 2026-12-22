@@ -6,7 +6,7 @@
 const fs = require('fs');
 
 const FILE = 'assets/skills.svg';                                    // 图标带文件：base64 长条 + 一条 x 位移动画
-const OFFSET = 518;                                                  // 一轮位移 = 半张条宽，正好无缝衔接，不要改
+const OFFSET = 592;                                                  // 一轮位移 = 半张条宽，正好无缝衔接，不要改
 const dur = Number(process.argv[2] || process.env.SCROLL_DUR || 26); // 滚一圈秒数，越小越快
 
 if (!Number.isFinite(dur) || dur <= 0) {
