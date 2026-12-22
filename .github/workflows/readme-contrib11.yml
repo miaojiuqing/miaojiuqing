@@ -1,0 +1,42 @@
+name: Readme contrib v11
+
+on:
+  push:
+    paths: ['.github/workflows/readme-contrib11.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: edit
+        run: |
+          cat > e.js <<'JS'
+          const fs = require('fs');
+          const p = 'README.md';
+          let s = fs.readFileSync(p, 'utf8');
+          const line = '- [**MaaYYs-win32**](https://github.com/b1n4he/MaaYYs-win32) <sub>阴阳师 · 桌面端 · 69 次提交</sub><br/>桌面端 Win32 控制器：`PrintWindow` 截图 + 后台窗口消息点击，整套任务不依赖模拟器 / ADB\n';
+          if (!s.includes(line)) { console.error('win32 line missing'); process.exit(1); }
+          s = s.replace(line, '');
+          s = s.replace('他人仓库累计约 260 次提交', '他人仓库累计约 200 次提交');
+          fs.writeFileSync(p, s);
+          console.log('ok');
+          JS
+          node e.js
+          rm -f e.js
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add README.md
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'docs(readme): 移除 MaaYYs-win32'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
