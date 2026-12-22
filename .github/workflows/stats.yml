@@ -33,12 +33,11 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       # langs_count=8 控制显示几种语言，layout=compact 紧凑版
-      # hide=jupyter%20notebook：Jupyter Notebook 占比过高（~94%），会把其余语言全压成碎屑，故剔除（README 里已注明"论外"）
       - name: Generate top languages card
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&locale=cn&hide=jupyter%20notebook
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&locale=cn
           path: profile/top-langs.svg
           token: ${{ secrets.GITHUB_TOKEN }}
 
