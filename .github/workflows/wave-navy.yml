@@ -1,0 +1,33 @@
+name: Wave deep navy
+
+# 一次性：hero.svg 回到未合并态，用深蓝色水面重跑合并。
+on:
+  push:
+    paths: ['.github/workflows/wave-navy.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  navy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: merge
+        run: |
+          git show 59f7d9d154f07c9423d2a1aebceaa7c06fd2d13d:assets/hero.svg > assets/hero.svg
+          node scripts/wave-merge.js
+          sed -i 's|hero.svg?v=19|hero.svg?v=20|g' README.md
+          head -4 README.md
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add assets/hero.svg README.md
+          git commit -m 'feat(wave): 水面改为贴横幅主题的深蓝，不再是纯黑'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

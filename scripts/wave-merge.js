@@ -9,11 +9,11 @@
  * 四处必须守住的边界（改错就会露出拼接线）：
  *   1. 横幅本体仍然被 clipPath#frame 裁在 300px 内 —— 否则左下角那团暖光会漏进
  *      波浪区，在 y=300 处形成一块发亮的矩形；
- *   2. 垫底矩形放在 clip 组之外，铺满 880x354，填 wvbase：横幅末端 #05080b（近纯黑）
- *      → 画布底部 #0d1117（正好等于页面底色，所以图片底边看不出来）；
- *   3. 横幅最后 60px 加一层收口渐变到 #05080b，把亮到边上的暖光压下去，
+ *   2. 垫底矩形放在 clip 组之外，铺满 880x354，填 wvbase：从 DEEP（横幅收暗后的深蓝）
+ *      单调回升到 #0d1117（正好等于页面底色，所以图片底边看不出来）；
+ *   3. 横幅最后 60px 加一层收口渐变到 DEEP，把亮到边上的暖光压下去，
  *      否则接缝处会有一条发亮的横带；
- *   4. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.14 极淡地升起。
+ *   4. wave.svg 的 band 渐变原本顶部 0.35 陡起，这里改成 0 → 0.18 平缓升起。
  */
 const fs = require('fs');
 
@@ -24,12 +24,12 @@ const BASE = 300;         // 横幅本体高度
 const WV_H = 54;          // 波浪区高度，与 wave.svg 画布一致
 const PAGE = '#0d1117';   // GitHub 深色页面底色
 const CAP_H = 60;         // 横幅底部收口渐变高度
-// 水面色：横幅末端收到的近纯黑。波浪区从这里起步，单调回升到页面底色，
-// 两段用同一个颜色对接 —— 接缝处色差约 1 级
-const DEEP = process.env.WV_DEEP || '#05080b';
-// 浪脊上方那层水面包的浓度：太大就会在黑色水面里显出一条灰雾带
-const BAND_A1 = process.env.WV_BAND_A1 || '0.10';
-const BAND_A2 = process.env.WV_BAND_A2 || '0.14';
+// 水面色：横幅收暗后停在的深蓝，也是波浪区的起始色。
+// 想更暗就往下调（#081019），想更正就加大蓝通道（#0c1a28）
+const DEEP = process.env.WV_DEEP || '#0a1622';
+// 浪脊上方那层水面包的浓度：太大就会在深色水面里显出一条灰雾带
+const BAND_A1 = process.env.WV_BAND_A1 || '0.14';
+const BAND_A2 = process.env.WV_BAND_A2 || '0.18';
 const WAVE_BASE_GRAD =
   `<linearGradient id="wvbase" gradientUnits="userSpaceOnUse" x1="0" y1="${BASE}" x2="0" y2="${BASE + WV_H}">` +
   `<stop offset="0" stop-color="${DEEP}"/>` +
