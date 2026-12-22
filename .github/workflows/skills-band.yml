@@ -3,7 +3,11 @@ name: skills band rebuild (one-shot)
 # 一次性：把技术栈图标带 8 枚扩到 12 枚（+Docker / X-AnyLabeling / 微信开发者工具 / Keil）
 # 跑完请删掉本文件：改的是 assets/skills.svg（base64 长条）、README 的 ?v、scripts/skills-motion.js 的 OFFSET
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/skills-band.yml'
 
 permissions:
   contents: write
