@@ -1,14 +1,33 @@
 /* ── 可调参数一览 ──
-   T / TY               一轮总时长、单句解码时长（来自上面的 env）
-   L                    标语文本与颜色，想加句就在这里加，T 记得跟着调
-   LEAD                 每句开头“整行碎字”占 TY 的比例，0.25 = 前 25% 纯乱码再开始锁字
-   CHURN                碎字轮转间隔（秒），越小闪得越快；J 上限 5 个变体
-   CROP                 从原图裁哪块（左边 2300x957 = 原图完整高度，桌面不被切断）
-   ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 26KB，加大会更清也更肥）
-   FS / X0 / Y0         标语字号 / 左边距 / 基线
-   真字用 tspan 逐字 opacity，走原生排版：不会串位，也不会露出下一个字的半个笔画
+   ─ 时间 ─
+   T / TY               一轮总时长 / 单句解码时长，来自 hero.yml 的 env：HERO_TOTAL=28、HERO_TYPING=1.25
+                        这里只是兜底默认值，平时改 workflow 里的 env 就行
+
+   ─ 标语 ─
+   L                    7 句文本 + 颜色；加句就加在这里，T 记得跟着调（每句 = T / L.length）
+   LEAD                 每句开头“整行碎字”占 TY 的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
+   CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
+   FS / X0 / Y0         标语字号 / 左边距 / 基线，现在 21 / 62 / 198
+   POOL                 碎字取字池，想换乱码风格就改这一串
+   真字是逐字 <tspan> 各自 opacity，走原生排版：不会串位，也不会露出下一个字的半个笔画
    碎字是每格独立的随机字形覆盖层，到点熄灭，形成解码效果
-   名字、金色短横、两团光晕的坐标在下方 <text> / <rect> / <ellipse> 里直接改 */
+
+   ─ 画面 ─
+   CROP                 从原图裁哪块，现在取满高 2300x957，桌面不被切断
+   ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量，1100x458 / 72 约 26KB；加大会更清也更肥
+
+   ─ 名牌区（都写在下面 SVG 模板里，坐标单位 = viewBox）─
+   名字      <text x="62" y="128" font-size="46" letter-spacing="5">   字号 46、字距 5；改大字号后 ✦ 与金色短线要一起右移
+   nameGrad  #6fa0f9 -> #8e63f5   名字的横向渐变（左“淼”右“清”）；x1=0 x2=1 = 从左到右
+   小字      <text x="64" y="148" font-size="13" letter-spacing="1.6" opacity="0.92">miaojiuqing
+   tagGrad   #7fe4ff -> #79c4ff -> #6f8dff   小字的三段横向渐变（青 -> 泰蓝），中间那站删掉就是双色
+   四角星    <text x="228" y="118" font-size="16">✦   金色 ✦，名字变宽时要跟着右移
+   金色短线  <rect x="63" y="161" width="54" height="2">   动画是 width 20;58;20 / dur 6s（呼吸节奏）
+   goldLine  #e8b25a 起，向右渐隐
+
+   ─ 光晕 / 粒子 ─
+   glowTeal (700,86) / glowGold (150,250)   两团呼吸光斑：改 cx/cy 换位置，改 opacity 动画换强弱
+   P 循环里的 14 颗小粒子                   位置 / 大小 / 颜色由循环里的算式生成，加数量改 i < 14 */
 const fs = require('fs');
 const sharp = require('sharp');
 const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';

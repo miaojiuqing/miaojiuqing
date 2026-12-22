@@ -3,6 +3,11 @@
 //   不传参数时读环境变量 SCROLL_DUR，再没有就默认 26 秒
 //   改完由 .github/workflows/skills-motion.yml 自动提交 assets/skills.svg
 // 注：这是 <img> 渲染的外部 SVG，hover 事件传不进内部，所以只能调“滚动速度”，做不了悬停暂停
+//
+// 条带结构：assets/skills.svg 里内嵌一张 base64 PNG（1184x48，实际是 2368x96 的 2 倍图）
+//   半张 = 8 枚图标（Python / Git / C++ / Linux / OpenCV / AE / PS / MaaFramework 头像），另一半是复制
+//   加图标：半张条宽 +74（PITCH）、每枚 48x48、间隔 26 → 同时改 <image width> 与 animate 的负值
+//   下面 OFFSET = 半张条宽（1184 / 2 = 592），正好无缝衔接，不要手改
 const fs = require('fs');
 
 const FILE = 'assets/skills.svg';                                    // 图标带文件：base64 长条 + 一条 x 位移动画
