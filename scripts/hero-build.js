@@ -1,141 +1,162 @@
-/* ── 可调参数一览 ──
-   ─ 原图 ─
-    assets/hero-src.png  2560x957 原图，已入库；换横幅只换这个文件（推上来自动重建）
-                         脚本里 SRC = process.env.HERO_SRC || 'assets/hero-src.png'
+#!/usr/bin/env node
+/* ── 可调参数一览（都集中在下面的 CFG 里）──
+   ─ 输入输出 ─
+   src         assets/hero-src.png —— 2560x957 原图，已入库；换横幅只换这个文件（推上来自动重建）
+               也可用 env HERO_SRC 临时指到别的图
+   out         assets/hero.svg
+   linesFile   ./lines.js —— 八句标语与颜色，改文案只动那个文件
 
-   ─ 时间 ─
-   TY                   “平均句”从碎字解码到整句的耗时，hero.yml 的 env：HERO_TYPING=1.25
-                        单句实际打字时长 = TY × 该句宽度 / 平均宽度（字多打得久、字少打得快）
+   ─ 时间（四段式，逐句累加出总时长，没有手填的 T）──
+   typing      平均宽度句从碎字解码到整句的耗时（env HERO_TYPING，默认 1.25s）
+               单句 = typing × 该句宽度 / 平均宽度（字多打得久、字少打得快）
+   hold        平均宽度句打完后的停留（env HERO_HOLD，默认 2.5s），长句按宽度等比放大
+   holdMin     停留保底（env HERO_HOLD_MIN，默认 2.5s），再短的句子也不低于它
+   pause       删空后到下一句之间的固定空档（0.8s），这段行首光标常亮不动
+   lead        每句开头「整行碎字」占打字时长的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
+   churn       碎字轮转间隔（秒），越小闪得越快；每格最多叠 5 个变体
+   delStep     逐字回删的每字间隔（0.055s），字多删得久、字少删得短
+   blink       光标闪烁半周期（0.34s）；回删与空档期间强制常亮
+   pool        碎字取字池，想换乱码风格就改这一串
 
-   ─ 标语 ─
-   L                    8 句文本 + 颜色，在 scripts/lines.js；加句只加那里，不用分配时长（见下）
-   SLOT 组成            每句 = 打字（∝ 视觉宽度）+ 停留（∝ 视觉宽度，有保底）+ 逐字回删（∝ 字数）+ 固定空档 PAUSE
-                        一圈总时长 T 不再手填，由这四段累加得出；加句 / 改长短，节奏比例不变
-   HOLD                 打完后的停留：按句子视觉宽度等比放大，越长停得越久
-                        平均宽度句 = HERO_HOLD（2.5s），保底 HERO_HOLD_MIN（2.5s），都在 hero.yml 的 env 里
-   PAUSE                删空后到下一句之间的固定空档，0.8s；这段行首光标常亮不动
-   LEAD                 每句开头“整行碎字”占打字时长的比例，0.25 = 前 25% 纯乱码，之后从左往右锁字
-   CHURN                碎字轮转间隔（秒），越小闪得越快；每格最多叠 J = 5 个变体
-   DEL_STEP             逐字回删的每字间隔，0.055s；字多删得久、字少删得短
-   BLINK                光标闪烁半周期，0.34s（亮 0.34 / 灭 0.34）；回删期间强制常亮，不会被熄灭帧糊住
-   FS / X0 / Y0         标语字号 / 左边距 / 基线，现在 21 / 62 / 198
-   POOL                 碎字取字池，想换乱码风格就改这一串
-   真字是逐字 <tspan> 各自 opacity，走原生排版：不会串位，也不会露出下一个字的半个笔画
-   碎字是每格独立的随机字形覆盖层，到点熄灭，形成解码效果
+   ─ 画面与名牌 ─
+   crop / art  从原图裁哪块（2300x957 满高，桌面不被切断）、内嵌 webp 尺寸与质量（1100x458 / q72 约 26KB）
+   font / mono 标语字体、碎字的等宽字体
+   fontSize / x0 / baseline   标语字号 / 左边距 / 基线（21 / 62 / 198）
+   particles   浮尘粒子数量（14 颗，位置大小颜色由算式生成）
 
-   ─ 画面 ─
-   CROP                 从原图裁哪块，现在取满高 2300x957，桌面不被切断
-   ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量，1100x458 / 72 约 26KB；加大会更清也更肥
-
-   ─ 名牌区（都写在下面 SVG 模板里，坐标单位 = viewBox）─
-   名字      <text x="62" y="128" font-size="46" letter-spacing="5">   字号 46、字距 5；改大字号后 ✦ 与金色短线要一起右移
-   nameGrad  #6fa0f9 -> #8e63f5   名字的横向渐变（左“淼”右“清”）；x1=0 x2=1 = 从左到右
-   小字      <text x="64" y="148" font-size="13" letter-spacing="1.6" opacity="0.92">miaojiuqing
-   tagGrad   #7fe4ff -> #79c4ff -> #6f8dff   小字的三段横向渐变（青 -> 泰蓝），中间那站删掉就是双色
-   四角星    <text x="228" y="118" font-size="16">✦   金色 ✦，名字变宽时要跟着右移
-   金色短线  <rect x="63" y="161" width="54" height="2">   动画是 width 20;58;20 / dur 6s（呼吸节奏）
-   goldLine  #e8b25a 起，向右渐隐
-
-   ─ 光晕 / 粒子 ─
-   glowTeal (700,86) / glowGold (150,250)   两团呼吸光斑：改 cx/cy 换位置，改 opacity 动画换强弱
-   P 循环里的 14 颗小粒子                   位置 / 大小 / 颜色由循环里的算式生成，加数量改 i < 14 */
+   名牌区坐标都写在下面 renderSvg() 的模板里（viewBox 单位）：名字 62,128 / 字号 46；
+   小字 64,148 / 字号 13；✦ 228,118；金色短线 63,161 —— 改名字字号要连带右移 ✦ 与短线。
+   真字是逐字 <tspan> 各自 opacity，走原生排版，不会串位也不会露出半个笔画；
+   碎字是每格独立的随机字形覆盖层，到点熄灭，形成解码效果。 */
 const fs = require('fs');
 const sharp = require('sharp');
-const FONT = 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif';
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-const SRC = process.env.HERO_SRC;
-const TY = +(process.env.HERO_TYPING || 1.25);
-const LEAD = 0.25, CHURN = 0.15;
-const DEL_STEP = 0.055;  // 逐字删除间隔（秒）：每删掉一个字隔这么久，越小删得越快
-const HOLD = +(process.env.HERO_HOLD || 2.5);        // 平均宽度句子的停留（秒）；长句按宽度等比放大
-const MIN_HOLD = +(process.env.HERO_HOLD_MIN || 2.5); // 停留保底（秒）：再短的句子也不低于它
-const PAUSE = 0.8;       // 删空后到下一句之间的固定空档（秒）：光标常亮不动
-const BLINK = 0.34;      // 光标闪烁半周期（亮 0.34s / 灭 0.34s）
-const FS = 21, X0 = 62, Y0 = 198;
-const CROP = { left: 0, top: 0, width: 2300, height: 957 };
-const ART_W = 1100, ART_H = 458, ART_Q = 72;
-const L = require('./lines.js');   // 8 句文本 + 颜色，见 scripts/lines.js（改文案只动那个文件）
-const adv = c => /[\u4e00-\u9fa5]/.test(c) ? FS : /\s/.test(c) ? FS * 0.4 : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? FS * 1.28 : FS * 0.56;
+const { write } = require('./lib/svg');
+
+const CFG = {
+  src: process.env.HERO_SRC || 'assets/hero-src.png',
+  out: 'assets/hero.svg',
+  linesFile: './lines.js',
+
+  typing: +(process.env.HERO_TYPING || 1.25),
+  hold: +(process.env.HERO_HOLD || 2.5),
+  holdMin: +(process.env.HERO_HOLD_MIN || 2.5),
+  pause: 0.8,
+  lead: 0.25,
+  churn: 0.15,
+  delStep: 0.055,
+  blink: 0.34,
+  pool: '=L#8;r@_70nN?%$*+~^|/[]{}!xXzZqQ',
+
+  crop: { left: 0, top: 0, width: 2300, height: 957 },
+  art: { w: 1100, h: 458, q: 72 },
+
+  font: 'PingFang SC, Microsoft YaHei, Hiragino Sans GB, Noto Sans SC, sans-serif',
+  mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  fontSize: 21,
+  x0: 62,
+  baseline: 198,
+  particles: 14,
+};
+
+/* ── 文本宽度估算：中文整字宽、空格 0.4、emoji 1.28、其余 0.56；字距固定 1.2 ── */
+const adv = c => /[\u4e00-\u9fa5]/.test(c) ? CFG.fontSize
+  : /\s/.test(c) ? CFG.fontSize * 0.4
+  : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? CFG.fontSize * 1.28
+  : CFG.fontSize * 0.56;
 const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
+const textWidth = t => Math.max(1, edges(t).slice(-1)[0]);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const POOL = '=L#8;r@_70nN?%$*+~^|/[]{}!xXzZqQ';
-function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-(async () => {
-  // 原图已入库：assets/hero-src.png（env HERO_SRC 可临时指到另一个文件）
-  const buf = fs.readFileSync(SRC || 'assets/hero-src.png');
-  const art = await sharp(buf).extract(CROP).resize(ART_W, ART_H).webp({ quality: ART_Q }).toBuffer();
-  const b64 = art.toString('base64');
-  // ── 时间表 ──
-  // 每句 = 打字（∝ 宽度）+ 停留（∝ 宽度，有保底）+ 逐字回删（∝ 字数）+ 固定空档 PAUSE
-  // 一圈总时长 T 不手填，就是所有句子的和；加句 / 改句不会打乱节奏比例
-  const WID = L.map(([t]) => Math.max(1, edges(t).slice(-1)[0]));
-  const WAVG = WID.reduce((a, b) => a + b, 0) / L.length;
-  const SCH = [];
-  let T = 0;
-  L.forEach(([txt, col], i) => {
+
+/** 可复现的伪随机（同一句同一格每次构建都得到同样的碎字，产物才能稳定） */
+function rnd(seed) {
+  let a = seed >>> 0;
+  return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const pick = (r, s) => s[Math.floor(r() * s.length)];
+
+/* ── 时间表：每句 = 打字(∝宽) + 停留(∝宽,有保底) + 逐字回删(∝字数) + 空档 ── */
+function buildSchedule(lines) {
+  const widths = lines.map(([t]) => textWidth(t));
+  const avg = widths.reduce((a, b) => a + b, 0) / lines.length;
+  let t0 = 0;
+  const items = lines.map(([txt, col], i) => {
     const n = [...txt].length;
-    const TYi = TY * WID[i] / WAVG;                 // 打字时长随宽度变：每秒打的字一样多
-    const delDur = DEL_STEP * (n - 1);              // 回删时长随字数变：一个字一个字往回删
-    const hold = Math.max(MIN_HOLD, HOLD * WID[i] / WAVG);   // 停留随宽度变：长句停得久，再短也有保底
-    SCH.push({ i, txt, col, n, t0: T, TYi, delDur, hold, slot: TYi + hold + delDur + PAUSE });
-    T += TYi + hold + delDur + PAUSE;
+    const typing = CFG.typing * widths[i] / avg;
+    const del = CFG.delStep * (n - 1);
+    const hold = Math.max(CFG.holdMin, CFG.hold * widths[i] / avg);
+    const item = { i, txt, col, n, t0, typing, hold, del, slot: typing + hold + del + CFG.pause };
+    t0 += item.slot;
+    return item;
   });
-  const B = [];
-  SCH.forEach(({ i, txt, col, n, t0, TYi, delDur, hold, slot }) => {
-    const chars = [...txt], e = edges(txt);
-    // 本句可见区间正好铺满 [t0, t0+slot)：下一句下一拍紧接着接管，空档期光标不会提前消失
-    const k0 = +(t0 / T).toFixed(5), kh = +Math.min(0.999, (t0 + slot) / T).toFixed(5);
-    const gate = `<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${T}s" repeatCount="indefinite"/>`;
-    const step = n > 1 ? delDur / (n - 1) : 0;
-    const tDel = t0 + TYi + hold;                   // 打完 + 停留（按宽度）之后开始回删
-    let junkL = '', tsp = '', xv = [X0, X0], kt = [0, k0];
-    for (let j = 1; j <= n; j++) {
-      // 前 25% 时间整行都是碎字，之后从左到右逐个锁真字
-      const sec = t0 + TYi * (LEAD + (1 - LEAD) * j / n);
-      // 真字：tspan 走原生排版，不会串位、也不会露半个字
-      const hsec = tDel + step * (n - j);             // 这个字被删掉的时刻（最后一个字最先走）
-      tsp += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;${+(sec / T).toFixed(5)};${+(hsec / T).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></tspan>`;
-      // 碎字覆盖层：每格按 ~0.15s 一个随机字形轮转，到点熄灭
-      const winSec = sec - t0;
-      const J = Math.max(2, Math.min(5, Math.round(winSec / CHURN)));
-      const x = +(X0 + e[j - 1]).toFixed(2), r = rnd(i * 977 + j * 37 + 13);
-      for (let v = 0; v < J; v++) {
-        const st = +((t0 + winSec * v / J) / T).toFixed(5), en = +((t0 + winSec * (v + 1) / J) / T).toFixed(5);
-        const ch = POOL[Math.floor(r() * POOL.length)];
-        junkL += `<text x="${x}" y="${Y0}" font-size="${(FS * 0.9).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" opacity="0">${esc(ch)}<animate attributeName="opacity" calcMode="discrete" values="0;0.55;0" keyTimes="0;${st};${en}" dur="${T}s" repeatCount="indefinite"/></text>`;
-      }
-      kt.push(+(sec / T).toFixed(5)); xv.push(+(X0 + e[j]).toFixed(2));
+  return { items, total: t0 };
+}
+
+/* ── 单句：真字（逐字锁字、逐字回删）+ 碎字覆盖层 + 跟随光标 ── */
+function renderLine({ i, txt, col, n, t0, typing, hold, del, slot }, total) {
+  const { fontSize: FS, x0: X0, baseline: Y0, pool: POOL, mono: MONO, font: FONT, lead: LEAD, churn: CHURN, pause: PAUSE, blink: BLINK } = CFG;
+  const chars = [...txt], e = edges(txt);
+  const k = t => +(t / total).toFixed(5);
+  // 本句可见区间正好铺满 [t0, t0+slot)，空档期光标不会提前消失
+  const k0 = k(t0), kh = +Math.min(0.999, (t0 + slot) / total).toFixed(5);
+  const gate = `<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;${k0};${kh};1" dur="${total}s" repeatCount="indefinite"/>`;
+  const step = n > 1 ? del / (n - 1) : 0;
+  const tDel = t0 + typing + hold;      // 打完 + 停留之后开始回删
+
+  let junk = '', spans = '', xs = [X0, X0], ks = [0, k0];
+  for (let j = 1; j <= n; j++) {
+    const at = t0 + typing * (LEAD + (1 - LEAD) * j / n);   // 这个字锁定的时刻
+    const gone = tDel + step * (n - j);                     // 这个字被删掉的时刻（最后一个字最先走）
+    spans += `<tspan opacity="0">${esc(chars[j - 1])}<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;${k(at)};${k(gone)}" dur="${total}s" repeatCount="indefinite"/></tspan>`;
+
+    const win = at - t0, J = Math.max(2, Math.min(5, Math.round(win / CHURN)));
+    const x = +(X0 + e[j - 1]).toFixed(2), r = rnd(i * 977 + j * 37 + 13);
+    for (let v = 0; v < J; v++) {
+      const st = k(t0 + win * v / J), en = k(t0 + win * (v + 1) / J);
+      junk += `<text x="${x}" y="${Y0}" font-size="${(FS * 0.9).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" opacity="0">${esc(pick(r, POOL))}<animate attributeName="opacity" calcMode="discrete" values="0;0.55;0" keyTimes="0;${st};${en}" dur="${total}s" repeatCount="indefinite"/></text>`;
     }
-    // 光标跟着删除往回退：每删掉一个字，就退回那个字的左边
-    for (let j = n; j >= 1; j--) { kt.push(+((tDel + step * (n - j)) / T).toFixed(5)); xv.push(+(X0 + e[j - 1]).toFixed(2)); }
-    kt.push(kh, 1); xv.push(X0, X0);
-    // 光标闪烁轨道：整轮 T 内按 BLINK 排好亮/灭，但**回删 + 空档期间强制常亮**——
-    // 以前闪烁周期独立于删除，删到一半光标正好灭，看起来像"光标没跟上"；
-    // 空档期如果还在闪，那一拍就会被吃掉，看着像根本没停顿
-    const tDelE = Math.min(T - 0.001, tDel + delDur + PAUSE);
-    const blinkAt = (t) => (Math.floor((t + 1e-6) / BLINK) % 2 === 0 ? 1 : 0);
-    const ev = [];
-    for (let t = 0; t <= T + 1e-9; t += BLINK) ev.push([+t.toFixed(5), blinkAt(t)]);
-    const track = ev.filter(([t]) => t < tDel - 1e-6 || t > tDelE + 1e-6);
-    track.push([+tDel.toFixed(5), 1], [+tDelE.toFixed(5), blinkAt(tDelE)]);
-    track.sort((a, b) => a[0] - b[0]);
-    const kv = track.filter((x, idx) => idx === 0 || x[0] > track[idx - 1][0] + 1e-6);
-    if (kv[kv.length - 1][0] < T) kv.push([T, kv[kv.length - 1][1]]);
-    const opVal = kv.map((x) => x[1]).join(';'), opKt = kv.map((x) => +(x[0] / T).toFixed(5)).join(';');
-    const g = rnd(i * 31 + 7); let ghost = '';
-    for (let v = 0; v < 10; v++) ghost += POOL[Math.floor(g() * POOL.length)];
-    const ghostEl = `<text x="${X0 + 4}" y="${Y0 + 2}" font-size="${(FS * 0.85).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" letter-spacing="4" opacity="0">${esc(ghost)}<animate attributeName="opacity" values="0;0.22;0" keyTimes="0;${+(k0 + 0.02).toFixed(5)};${+(k0 + 0.3).toFixed(5)}" dur="${T}s" repeatCount="indefinite"/></text>`;
-    B.push(`    <g opacity="0">${gate}${ghostEl}${junkL}<text x="${X0}" y="${Y0}" font-size="${FS}" fill="${col}" font-family="${FONT}" letter-spacing="1.2">${tsp}</text></g>
-      <g opacity="0">${gate}<rect x="${X0}" y="${Y0 - 19}" width="2" height="22" rx="1" fill="${col}"><animate attributeName="x" calcMode="discrete" values="${xv.join(';')}" keyTimes="${kt.join(';')}" dur="${T}s" repeatCount="indefinite"/><animate attributeName="opacity" calcMode="discrete" values="${opVal}" keyTimes="${opKt}" dur="${T}s" repeatCount="indefinite"/></rect></g>`);
-  });
-  let P = '';
-  for (let i = 0; i < 14; i++) {
+    ks.push(k(at)); xs.push(+(X0 + e[j]).toFixed(2));
+  }
+  // 光标跟着回删往回退：删掉一个字就退回那个字的左边
+  for (let j = n; j >= 1; j--) { ks.push(k(tDel + step * (n - j))); xs.push(+(X0 + e[j - 1]).toFixed(2)); }
+  ks.push(kh, 1); xs.push(X0, X0);
+
+  // 光标闪烁轨道：整轮按 BLINK 排亮灭，但回删 + 空档期间强制常亮（否则删到一半正好熄灭，像没跟上）
+  const tDelEnd = Math.min(total - 0.001, tDel + del + PAUSE);
+  const blinkAt = t => (Math.floor((t + 1e-6) / BLINK) % 2 === 0 ? 1 : 0);
+  const track = [];
+  for (let t = 0; t <= total + 1e-9; t += BLINK) if (t < tDel - 1e-6 || t > tDelEnd + 1e-6) track.push([+t.toFixed(5), blinkAt(t)]);
+  track.push([+tDel.toFixed(5), 1], [+tDelEnd.toFixed(5), blinkAt(tDelEnd)]);
+  track.sort((a, b) => a[0] - b[0]);
+  const keys = track.filter((p, idx) => idx === 0 || p[0] > track[idx - 1][0] + 1e-6);
+  if (keys[keys.length - 1][0] < total) keys.push([total, keys[keys.length - 1][1]]);
+  const opVals = keys.map(p => p[1]).join(';'), opKeys = keys.map(p => k(p[0])).join(';');
+
+  const g = rnd(i * 31 + 7);
+  let ghost = '';
+  for (let v = 0; v < 10; v++) ghost += pick(g, POOL);
+  const ghostEl = `<text x="${X0 + 4}" y="${Y0 + 2}" font-size="${(FS * 0.85).toFixed(1)}" fill="#cfd8e3" font-family="${MONO}" letter-spacing="4" opacity="0">${esc(ghost)}<animate attributeName="opacity" values="0;0.22;0" keyTimes="0;${+(k0 + 0.02).toFixed(5)};${+(k0 + 0.3).toFixed(5)}" dur="${total}s" repeatCount="indefinite"/></text>`;
+
+  return `    <g opacity="0">${gate}${ghostEl}${junk}<text x="${X0}" y="${Y0}" font-size="${FS}" fill="${col}" font-family="${FONT}" letter-spacing="1.2">${spans}</text></g>
+      <g opacity="0">${gate}<rect x="${X0}" y="${Y0 - 19}" width="2" height="22" rx="1" fill="${col}"><animate attributeName="x" calcMode="discrete" values="${xs.join(';')}" keyTimes="${ks.join(';')}" dur="${total}s" repeatCount="indefinite"/><animate attributeName="opacity" calcMode="discrete" values="${opVals}" keyTimes="${opKeys}" dur="${total}s" repeatCount="indefinite"/></rect></g>`;
+}
+
+/* ── 浮尘粒子 ── */
+function renderParticles() {
+  let out = '';
+  for (let i = 0; i < CFG.particles; i++) {
     const x = 40 + (i * 137) % 470, y = 60 + (i * 89) % 200;
     const r = (0.8 + (i % 4) * 0.45).toFixed(2), c = ['#e8b25a', '#7fe4ff', '#8fc0b5'][i % 3];
     const du = 9 + (i % 5) * 2, b = (i * 0.7).toFixed(1);
-    P += `    <circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0"><animate attributeName="cy" values="${y};${y - 34};${y}" dur="${du}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="${du}s" begin="${b}s" repeatCount="indefinite"/></circle>\n`;
+    out += `    <circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0"><animate attributeName="cy" values="${y};${y - 34};${y}" dur="${du}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0" dur="${du}s" begin="${b}s" repeatCount="indefinite"/></circle>\n`;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="366" viewBox="0 0 880 366" role="img" aria-label="miaojiuqing">
+  return out;
+}
+
+/* ── 整张 SVG：底图 + 蒙版 + 光斑 + 名牌 + 标语 ── */
+function renderSvg({ art, schedule, total }) {
+  const { font: FONT } = CFG;
+  const bodies = schedule.map(item => renderLine(item, total)).join('\n');
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="880" height="366" viewBox="0 0 880 366" role="img" aria-label="miaojiuqing">
     <defs>
       <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#0c131d"/><stop offset="1" stop-color="#070b12"/></linearGradient>
       <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1622" stop-opacity="0.97"/><stop offset="0.40" stop-color="#0b1622" stop-opacity="0.93"/><stop offset="0.60" stop-color="#0b1622" stop-opacity="0.62"/><stop offset="0.76" stop-color="#0b1622" stop-opacity="0.22"/><stop offset="1" stop-color="#0b1622" stop-opacity="0"/></linearGradient>
@@ -149,20 +170,28 @@ function rnd(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t =
     </defs>
     <g clip-path="url(#frame)">
       <rect width="880" height="366" fill="url(#bg)"/>
-      <image x="0" y="0" width="880" height="366" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/webp;base64,${b64}"/>
+      <image x="0" y="0" width="880" height="366" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/webp;base64,${art}"/>
       <rect width="880" height="366" fill="#080d15" opacity="0.16"/>
       <rect width="880" height="366" fill="url(#fade)"/>
       <rect width="880" height="366" fill="url(#fadev)"/>
       <ellipse cx="700" cy="86" rx="240" ry="140" fill="url(#glowTeal)"><animate attributeName="opacity" values="0.45;1;0.45" dur="7.5s" repeatCount="indefinite"/></ellipse>
       <ellipse cx="150" cy="250" rx="240" ry="130" fill="url(#glowGold)"><animate attributeName="opacity" values="0.35;0.95;0.35" dur="9.5s" repeatCount="indefinite"/></ellipse>
-${P}      <text x="62" y="128" font-size="46" font-weight="700" fill="url(#nameGrad)" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
+${renderParticles()}      <text x="62" y="128" font-size="46" font-weight="700" fill="url(#nameGrad)" letter-spacing="5" font-family="${FONT}">\u6dfc\u4e5d\u6e05</text>
       <text x="64" y="148" font-size="13" fill="url(#tagGrad)" letter-spacing="1.6" font-family="${FONT}" opacity="0.92">miaojiuqing</text>
       <text x="228" y="118" font-size="16" fill="#e8b25a" font-family="${FONT}">\u2726</text>
       <rect x="63" y="161" width="54" height="2" rx="1" fill="url(#goldLine)"><animate attributeName="width" values="20;58;20" dur="6s" repeatCount="indefinite"/></rect>
-${B.join('\n')}
+${bodies}
     </g>
   </svg>
   `;
-  fs.writeFileSync('assets/hero.svg', svg);
-  console.log('hero.svg', Buffer.byteLength(svg), 'bytes; art', art.length, 'total ' + T.toFixed(2) + 's');
+}
+
+(async () => {
+  const lines = require(CFG.linesFile);
+  const png = await sharp(fs.readFileSync(CFG.src))   // 原图是二进制，不能按文本读
+    .extract(CFG.crop).resize(CFG.art.w, CFG.art.h).webp({ quality: CFG.art.q }).toBuffer();
+  const { items, total } = buildSchedule(lines);
+  const svg = renderSvg({ art: png.toString('base64'), schedule: items, total });
+  write(CFG.out, svg);
+  console.log(`hero.svg ${Buffer.byteLength(svg)} bytes; art ${png.length} total ${total.toFixed(2)}s`);
 })().catch(e => { console.error(e); process.exit(1); });
