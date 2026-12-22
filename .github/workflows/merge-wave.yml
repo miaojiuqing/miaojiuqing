@@ -2,7 +2,8 @@ name: Merge wave into hero
 
 # 波浪源文件是 assets/wave.svg，这里在横幅重建后把它内联进 hero.svg，
 # 页面上就只剩一个图，彻底没有接缝。hero.yml 重建后自动跟进一次。
-on:
+# 合并完再跑 scripts/hero-blend.js 把横幅下缘「化」进水里（alpha 遮罩）。
+on: 
   workflow_run:
     workflows: ['Build hero banner']
     types: [completed]
@@ -28,6 +29,7 @@ jobs:
       - name: merge
         run: |
           node scripts/wave-merge.js
+          node scripts/hero-blend.js
           git config user.name miaojiuqing
           git config user.email miaojiuqing@users.noreply.github.com
           git add assets/hero.svg
