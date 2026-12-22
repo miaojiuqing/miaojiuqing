@@ -47,6 +47,7 @@ jobs:
              CROP                 从原图裁哪块（左边 2300x784，右边多余部分直接丢掉）
              ART_W/ART_H/ART_Q    内嵌 webp 尺寸与质量（72 约 18KB，加大会更清也更肥）
              FS / X0 / Y0         标语字号 / 左边距 / 基线
+             fadev                底部漸变：末尾两站必顶在 #0d1117 不透明，横幅底边才能和页面融成一片
              名字、金色短横、两团光晕的坐标在下方 <text> / <rect> / <ellipse> 里直接改 */
           const fs = require('fs');
           const sharp = require('sharp');
@@ -111,7 +112,7 @@ jobs:
               <defs>
                 <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#0c131d"/><stop offset="1" stop-color="#070b12"/></linearGradient>
                 <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1622" stop-opacity="0.97"/><stop offset="0.40" stop-color="#0b1622" stop-opacity="0.93"/><stop offset="0.60" stop-color="#0b1622" stop-opacity="0.62"/><stop offset="0.76" stop-color="#0b1622" stop-opacity="0.22"/><stop offset="1" stop-color="#0b1622" stop-opacity="0"/></linearGradient>
-                <linearGradient id="fadev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080d15" stop-opacity="0.42"/><stop offset="0.24" stop-color="#080d15" stop-opacity="0"/><stop offset="0.78" stop-color="#080d15" stop-opacity="0"/><stop offset="1" stop-color="#080d15" stop-opacity="0.9"/></linearGradient>
+                <linearGradient id="fadev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080d15" stop-opacity="0.42"/><stop offset="0.24" stop-color="#080d15" stop-opacity="0"/><stop offset="0.60" stop-color="#0d1117" stop-opacity="0"/><stop offset="0.82" stop-color="#0d1117" stop-opacity="0.72"/><stop offset="1" stop-color="#0d1117" stop-opacity="1"/></linearGradient>
                 <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2ee6d6" stop-opacity="0.24"/><stop offset="1" stop-color="#2ee6d6" stop-opacity="0"/></radialGradient>
                 <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></radialGradient>
                 <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.95"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></linearGradient>
