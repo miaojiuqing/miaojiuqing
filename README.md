@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero.svg?v=42" />
-    <img src="./assets/hero-light.svg?v=2" alt="淼九清 · 聪音" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero.svg?v=43" />
+    <img src="./assets/hero-light.svg?v=3" alt="淼九清 · 聪音" width="100%" />
   </picture>
 </p>
 
