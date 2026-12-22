@@ -98,7 +98,7 @@
 | :-- | :-- |
 | [**MaaFramework**](https://github.com/MaaXYZ/MaaFramework)<br/><sub>官方框架 · 文档 · 4 PR</sub> | 把 SLIMEIM_Maa、Maa_bbb、Maa_Kes 收录进官方「社区项目实践」 |
 | [**MaaYYs-win32**](https://github.com/b1n4he/MaaYYs-win32)<br/><sub>阴阳师 · 桌面端 · 69 提交</sub> | 桌面端 Win32 控制器：`PrintWindow` 截图 + 后台窗口消息点击，整套任务不依赖模拟器 / ADB |
-| [**MaaYYs**](https://github.com/TanyaShue/MaaYYs)<br/><sub>阴阳师 · 模拟器版 · 16 PR</sub> | 自动斗技全流程与晋升 / 结算界面处理、下载弹窗拒绝、阴界之门节点超时修复 |
+| [**MaaYYs**](https://github.com/TanyaShue/MaaYYs)<br/><sub>阴阳师 · 模拟器 · 16 PR</sub> | 自动斗技全流程与晋升 / 结算界面处理、下载弹窗拒绝、阴界之门节点超时修复 |
 | [**MAA_Punish**](https://github.com/overflow65537/MAA_Punish)<br/><sub>战双帕弥什 · 13 PR</sub> | 通行证领取流程、涂装未下载弹窗识别、幻痛囚笼卡结算、CI 自动补全 |
 | [**AUTO-MAS**](https://github.com/AUTO-MAS-Project/AUTO-MAS)<br/><sub>模拟器管理 · 5 PR + 文档</sub> | 模拟器冷启动兜底、adb 断连自动重连、异常日志可读化，并补了定时开机 / 定时启动文档 |
 
