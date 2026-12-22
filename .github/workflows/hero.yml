@@ -2,7 +2,7 @@ name: Build hero banner
 
 # 一次成型：原图 → 带标语动画的横幅 → 内联波浪 → 画面底部化进水色，产物 assets/hero.svg 直接就是线上那张。
 # 只有产物真的变了才递增 README 里的 ?v（给 GitHub 图片代理破缓存）。
-# 触发：改本文件 / 构建脚本 / 标语文案 / 波浪与融合脚本 / 共用库 / 原图 / 波浪图
+# 默认用 assets/hero-src.jpg（q96，约 500KB）；hero-src.png 是同图留档，推它也会重建，方便对比。
 on:
   workflow_dispatch:
   push:
@@ -13,6 +13,7 @@ on:
       - 'scripts/lib/svg.js'
       - 'scripts/wave-merge.js'
       - 'scripts/hero-blend.js'
+      - 'assets/hero-src.jpg'
       - 'assets/hero-src.png'
       - 'assets/wave.svg'
 
@@ -43,9 +44,9 @@ jobs:
         env:
           HERO_TYPING: '1.25'      # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
           HERO_HOLD: '2.5'         # “平均宽”句子的停留（秒），长句按宽度等比变长
-          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于它
+          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于这个数
         run: |
-          ls -l assets/hero-src.png
+          ls -lh assets/hero-src.*
           if { node scripts/hero-build.js && node scripts/wave-merge.js && node scripts/hero-blend.js; } > /tmp/build.log 2>&1; then
             cat /tmp/build.log
           else

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* ── 可调参数一览（都集中在下面的 CFG 里）──
    ─ 输入输出 ─
-   src         assets/hero-src.png —— 2560x957 原图，已入库；换横幅只换这个文件（推上来自动重建）
-               也可用 env HERO_SRC 临时指到别的图
+   src         assets/hero-src.jpg —— 2560x957 原图（JPEG q96 / 4:4:4，约 500KB）；
+               换横幅只换这个文件（推上来自动重建）。
+               assets/hero-src.png 是同图无损版，留在仓库当留档；要用就 HERO_SRC=assets/hero-src.png
    out         assets/hero.svg
    linesFile   ./lines.js —— 八句标语与颜色，改文案只动那个文件
 
@@ -33,7 +34,7 @@ const sharp = require('sharp');
 const { write } = require('./lib/svg');
 
 const CFG = {
-  src: process.env.HERO_SRC || 'assets/hero-src.png',
+  src: process.env.HERO_SRC || 'assets/hero-src.jpg',
   out: 'assets/hero.svg',
   linesFile: './lines.js',
 
@@ -61,7 +62,7 @@ const CFG = {
 /* ── 文本宽度估算：中文整字宽、空格 0.4、emoji 1.28、其余 0.56；字距固定 1.2 ── */
 const adv = c => /[\u4e00-\u9fa5]/.test(c) ? CFG.fontSize
   : /\s/.test(c) ? CFG.fontSize * 0.4
-  : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(c) ? CFG.fontSize * 1.28
+  : /[\u{1F300}-\u{1FAFF}\u2600-\u27BF}\uFE0F]/u.test(c) ? CFG.fontSize * 1.28
   : CFG.fontSize * 0.56;
 const edges = t => { const e = [0]; let w = 0; for (const c of t) { w += adv(c) + 1.2; e.push(w); } return e; };
 const textWidth = t => Math.max(1, edges(t).slice(-1)[0]);
@@ -162,7 +163,7 @@ function renderSvg({ art, schedule, total }) {
       <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1622" stop-opacity="0.97"/><stop offset="0.40" stop-color="#0b1622" stop-opacity="0.93"/><stop offset="0.60" stop-color="#0b1622" stop-opacity="0.62"/><stop offset="0.76" stop-color="#0b1622" stop-opacity="0.22"/><stop offset="1" stop-color="#0b1622" stop-opacity="0"/></linearGradient>
       <linearGradient id="fadev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080d15" stop-opacity="0.42"/><stop offset="0.24" stop-color="#080d15" stop-opacity="0"/><stop offset="0.60" stop-color="#0d1117" stop-opacity="0"/><stop offset="0.82" stop-color="#0d1117" stop-opacity="0.55"/><stop offset="1" stop-color="#0d1117" stop-opacity="0.9"/></linearGradient>
       <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2ee6d6" stop-opacity="0.24"/><stop offset="1" stop-color="#2ee6d6" stop-opacity="0"/></radialGradient>
-      <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glowGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e8b050" stop-opacity="0.16"/><stop offset="1" stop-color="#e8b050" stop-opacity="0"/></radialGradient>
       <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8b25a" stop-opacity="0.95"/><stop offset="1" stop-color="#e8b25a" stop-opacity="0"/></linearGradient>
       <linearGradient id="nameGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fa0f9"/><stop offset="1" stop-color="#8e63f5"/></linearGradient>
       <linearGradient id="tagGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe4ff"/><stop offset="0.55" stop-color="#79c4ff"/><stop offset="1" stop-color="#6f8dff"/></linearGradient>
