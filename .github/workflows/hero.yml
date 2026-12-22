@@ -1,6 +1,7 @@
 name: Build hero banner
 
 # 触发：改本文件、或改 scripts/hero-build.js 都会重建
+# v2：名牌区改渐变 + 青色小字
 on:
   workflow_dispatch:
   push:
