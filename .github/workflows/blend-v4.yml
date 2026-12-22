@@ -1,0 +1,23 @@
+name: blend-v4
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: merge + blend
+        run: node scripts/wave-merge.js && node scripts/hero-blend.js
+      - name: bump version
+        run: sed -i 's|hero.svg?v=24|hero.svg?v=25|' README.md
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/hero.svg README.md
+          git commit -m "chore: 水面色调下移到浪线以下，浪线上保持原图 (?v=25)" || echo "no change"
+          git push
