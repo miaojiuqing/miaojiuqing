@@ -2,7 +2,7 @@ name: Build hero banner
 
 # 触发：改本文件、或改 scripts/hero-build.js、或改 scripts/lines.js（标语文案）、或换 assets/hero-src.png 都会重建
 # v9：标语八句拆到 scripts/lines.js，改文案不用再动构建脚本
-#     每句 = 打字（按长度变）+ 固定停留 0.9s + 逐字回删（按字数变）+ 固定空档 0.8s
+# v10：停留改为按句子宽度等比放大（越长停得越久），并加保底 2.5s
 on:
   workflow_dispatch:
   push:
@@ -33,6 +33,8 @@ jobs:
       - name: build banner
         env:
           HERO_TYPING: '1.25'                               # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
+          HERO_HOLD: '2.5'                                  # “平均宽”句子的停留（秒），长句按宽度等比变长
+          HERO_HOLD_MIN: '2.5'                              # 停留保底（秒）：再短的句子也不低于它
         run: |
           # 推送包成带重试的函数，避开与其他 workflow 抢同一个 main 导致的 non-fast-forward
           push_retry() {
