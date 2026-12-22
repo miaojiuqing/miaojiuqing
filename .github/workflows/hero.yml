@@ -1,7 +1,7 @@
 name: Build hero banner
 
 # 触发：改本文件、或改 scripts/hero-build.js 都会重建
-# v5：删完句停 0.5s（只有行首光标在闪）再切下一句
+# v6：删空后固定停 0.85s（这段行首光标常亮不动）再切下一句，短句也不会被挟掉这一拍
 on:
   workflow_dispatch:
   push:
@@ -30,8 +30,8 @@ jobs:
       - name: build banner
         env:
           HERO_SRC: https://aka.doubaocdn.com/s/nvxMt5f6dV # 立绘原图（2560x957），换图只改这一行
-          HERO_TOTAL: '28'                                  # 一轮标语跑完的总时长（秒）；7 句时每句 = 28/7 = 4s
-          HERO_TYPING: '1.25'                               # 单句从碎字解码到整句的耗时（秒），剩下时间整句停留
+          HERO_TOTAL: '28'                                  # 一轮标语跑完的总时长（秒）；每句按视觉宽度分配，短句约 2.5s、长句约 5.8s
+          HERO_TYPING: '1.25'                               # "平均句"从碎字解码到整句的耗时（秒），每句按宽度等比缩放
         run: |
           # 推送包成带重试的函数，避开与其他 workflow 抢同一个 main 导致的 non-fast-forward
           push_retry() {
