@@ -1,7 +1,8 @@
 name: Build hero banner
 
-# 触发：改本文件 / 改 scripts/hero-build.js（构建逻辑）/ 改 scripts/lines.js（标语文案）/ 改 scripts/lib/svg.js（共用小工具）/
-# 换 assets/hero-src.png（横幅原图）都会重建 hero.svg。构建完 merge-wave.yml 会自动跟进合并波浪。
+# 一次成型：原图 → 带标语动画的横幅 → 内联波浪 → 画面底部化进水色，产物 assets/hero.svg 直接就是线上那张。
+# 只有产物真的变了才递增 README 里的 ?v（给 GitHub 图片代理破缓存）。
+# 触发：改本文件 / 构建脚本 / 标语文案 / 波浪与融合脚本 / 共用库 / 原图 / 波浪图
 on:
   workflow_dispatch:
   push:
@@ -10,10 +11,18 @@ on:
       - 'scripts/hero-build.js'
       - 'scripts/lines.js'
       - 'scripts/lib/svg.js'
+      - 'scripts/wave-merge.js'
+      - 'scripts/hero-blend.js'
       - 'assets/hero-src.png'
+      - 'assets/wave.svg'
 
 permissions:
   contents: write
+
+# 同一时刻只跑一份，避免两次构建互相抢推
+concurrency:
+  group: hero-banner
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -29,15 +38,15 @@ jobs:
             sleep 6
           done
 
-      # 这里只给参数；构建逻辑和各参数含义见 scripts/hero-build.js 顶部的说明
-      - name: build banner
+      # 三步串成一条命令：一步失败就整体失败，不会留下「只构建没合并」的中间产物
+      - name: build + merge wave + blend
         env:
           HERO_TYPING: '1.25'      # “平均句”从碎字解码到整句的耗时（秒），每句按宽度等比缩放
           HERO_HOLD: '2.5'         # “平均宽”句子的停留（秒），长句按宽度等比变长
-          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于这个数
+          HERO_HOLD_MIN: '2.5'     # 停留保底（秒）：再短的句子也不低于它
         run: |
           ls -l assets/hero-src.png
-          if node scripts/hero-build.js > /tmp/build.log 2>&1; then
+          if { node scripts/hero-build.js && node scripts/wave-merge.js && node scripts/hero-blend.js; } > /tmp/build.log 2>&1; then
             cat /tmp/build.log
           else
             cat /tmp/build.log
@@ -45,11 +54,16 @@ jobs:
             exit 1
           fi
 
-      - name: commit hero.svg
+      - name: bump ?v if changed
+        run: |
+          if git diff --quiet -- assets/hero.svg; then echo 'hero.svg 未变，?v 不动'; exit 0; fi
+          node scripts/bump-asset-version.js hero.svg
+
+      - name: commit
         uses: ./.github/actions/commit-push
         with:
-          paths: assets/hero.svg
-          message: 'chore: rebuild hero banner'
+          paths: assets/hero.svg README.md
+          message: 'chore: 重建 hero 横幅（含波浪合并，自动递增 ?v）'
 
       # 构建失败时把日志顺手提交上来，直接在网页上就能看原因
       - name: prepare build log
