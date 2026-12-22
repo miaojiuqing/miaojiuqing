@@ -1,0 +1,35 @@
+name: Blend bottom v2
+
+on:
+  push:
+    paths: ['.github/workflows/blend-v2.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blend-v2
+  cancel-in-progress: false
+
+jobs:
+  blend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: blend
+        run: |
+          node scripts/hero-blend.js
+          sed -i 's#hero\.svg?v=22#hero.svg?v=23#' README.md
+          git config user.name miaojiuqing
+          git config user.email miaojiuqing@users.noreply.github.com
+          git add assets/hero.svg README.md
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m 'feat(wave): 融合遮罩改为缓入缓出，末段归零消掉硬边'
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
