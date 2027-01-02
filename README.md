@@ -117,9 +117,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Commit-3743-4aa8ff?style=for-the-badge&logo=git&logoColor=white" alt="累计 Commit" />
-  <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Star-450-ffd66b?style=for-the-badge&logo=github&logoColor=1a2030" alt="累计 Star" />
-  <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Fork-50-9b8cff?style=for-the-badge&logo=git&logoColor=white" alt="累计 Fork" />
+  <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Commit-3750-4aa8ff?style=for-the-badge&logo=git&logoColor=white" alt="累计 Commit" />
+  <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Star-452-ffd66b?style=for-the-badge&logo=github&logoColor=1a2030" alt="累计 Star" />
+  <img src="https://img.shields.io/badge/%E7%B4%AF%E8%AE%A1%20Fork-53-9b8cff?style=for-the-badge&logo=git&logoColor=white" alt="累计 Fork" />
 </p>
 
 <br />
